@@ -970,11 +970,20 @@ export default function MirrorAdminEditor({
                       <button
                         type="button"
                         onClick={async () => {
-                          await fetch(`/api/admin/announcements/${a.id}`, {
+                          const res = await fetch(`/api/admin/announcements/${a.id}`, {
                             method: "PUT",
                             headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ is_active: a.is_active ? 0 : 1 }),
+                            body: JSON.stringify({
+                              title: a.title,
+                              body: a.body,
+                              category: a.category,
+                              is_active: a.is_active ? 0 : 1,
+                            }),
                           });
+                          if (!res.ok) {
+                            notify("Failed to update visibility.", "err");
+                            return;
+                          }
                           setAnnouncements(
                             announcements.map((x) =>
                               x.id === a.id ? { ...x, is_active: a.is_active ? 0 : 1 } : x

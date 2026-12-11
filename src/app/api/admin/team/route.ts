@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { syncDbToCloud } from "@/lib/cloud-sync";
+import { prepareDbForMutation, syncDbToCloud } from "@/lib/cloud-sync";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
@@ -26,6 +26,7 @@ export async function POST(req: Request) {
   const g = await guard();
   if (g) return g;
   try {
+    await prepareDbForMutation();
     const {
       role,
       name = "TBA",

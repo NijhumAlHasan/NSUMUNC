@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { syncDbToCloud } from "@/lib/cloud-sync";
+import { prepareDbForMutation, syncDbToCloud } from "@/lib/cloud-sync";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
@@ -14,6 +14,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const g = await guard();
   if (g) return g;
   try {
+    await prepareDbForMutation();
     const { id } = await params;
     const body = await req.json();
     const db = getDb();
@@ -54,6 +55,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const g = await guard();
   if (g) return g;
   try {
+    await prepareDbForMutation();
     const { id } = await params;
     getDb().prepare("DELETE FROM team_members WHERE id=?").run(id);
     await syncDbToCloud();

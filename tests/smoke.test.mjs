@@ -652,6 +652,11 @@ describe("Live HTTP smoke checks (optional if server not running)", async () => 
     const cookieHeader = (loginRes.headers.get("set-cookie") || "").split(";")[0];
     const headers = { Cookie: cookieHeader };
 
+    // Save existing club_logo_image so we can restore it after the test
+    const origSettingsRes = await fetch(`${BASE_URL}/api/admin/settings`, { headers });
+    const origSettingsData = await origSettingsRes.json();
+    const originalLogo = origSettingsData.settings?.club_logo_image ?? "";
+
     // 2. Upload dummy logo PNG to /api/admin/upload
     const dummyPng = Buffer.from(
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -693,6 +698,15 @@ describe("Live HTTP smoke checks (optional if server not running)", async () => 
       homeHtml.includes("nsu-monogram.svg"),
       "Public website should render official North South University monogram"
     );
+
+    // 5. Restore original club_logo_image
+    await fetch(`${BASE_URL}/api/admin/settings`, {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        updates: { club_logo_image: originalLogo },
+      }),
+    });
   });
 
   test("executive body and sub-executive body differentiation and admin workflow", async () => {

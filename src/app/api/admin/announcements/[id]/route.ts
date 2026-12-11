@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { syncDbToCloud } from "@/lib/cloud-sync";
+import { syncDbToCloud, prepareDbForMutation } from "@/lib/cloud-sync";
 import { isAdminAuthenticated } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import { getDb, type Announcement } from "@/lib/db";
 
 async function guard() {
   if (!(await isAdminAuthenticated()))
@@ -14,16 +14,31 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const g = await guard();
   if (g) return g;
   try {
+    await prepareDbForMutation();
     const { id } = await params;
-    const { title, body, category = "general", is_active } = await req.json();
-    if (!title?.trim() || !body?.trim()) {
+    const payload = (await req.json()) as {
+      title?: string;
+      body?: string;
+      category?: string;
+      is_active?: number | boolean;
+    };
+    const db = getDb();
+    const existing = db.prepare("SELECT * FROM announcements WHERE id=?").get(id) as Announcement | undefined;
+    if (!existing) {
+      return NextResponse.json({ error: "Announcement not found" }, { status: 404 });
+    }
+
+    const nextTitle = payload.title !== undefined ? payload.title.trim() : existing.title;
+    const nextBody = payload.body !== undefined ? payload.body.trim() : existing.body;
+    const nextCategory = payload.category !== undefined ? (payload.category || "general") : existing.category;
+    if (!nextTitle || !nextBody) {
       return NextResponse.json({ error: "Title and body are required" }, { status: 400 });
     }
-    const activeVal = is_active !== undefined ? (is_active ? 1 : 0) : 1;
-    const db = getDb();
+    const activeVal = payload.is_active !== undefined ? (payload.is_active ? 1 : 0) : existing.is_active;
+
     db.prepare(
       "UPDATE announcements SET title=?, body=?, category=?, is_active=?, updated_at=CURRENT_TIMESTAMP WHERE id=?"
-    ).run(title.trim(), body.trim(), category || "general", activeVal, id);
+    ).run(nextTitle, nextBody, nextCategory, activeVal, id);
     await syncDbToCloud();
     revalidatePath("/", "layout");
     return NextResponse.json(
@@ -40,6 +55,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const g = await guard();
   if (g) return g;
   try {
+    await prepareDbForMutation();
     const { id } = await params;
     getDb().prepare("DELETE FROM announcements WHERE id=?").run(id);
     await syncDbToCloud();

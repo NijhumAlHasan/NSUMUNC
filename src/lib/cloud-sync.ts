@@ -18,7 +18,7 @@ type CloudCmsState = {
   gallery_items: Record<string, unknown>[];
 };
 
-let lastCheckTime = 0;
+let lastAppliedBlobTime = 0;
 let lastAppliedVersion = 0;
 let syncInFlight: Promise<void> | null = null;
 
@@ -29,28 +29,31 @@ function isCloudEnabled(): boolean {
 export async function ensureCloudSynced(force = false): Promise<void> {
   if (!isCloudEnabled()) return;
 
-  const now = Date.now();
-  if (!force && now - lastCheckTime < 3000) {
-    return;
-  }
   if (syncInFlight) {
     await syncInFlight;
-    return;
+    if (!force) return;
   }
 
   syncInFlight = (async () => {
     try {
-      lastCheckTime = Date.now();
       const res = await list({ prefix: STATE_BLOB_PATH, limit: 5 });
       const match = res.blobs.find((b) => b.pathname === STATE_BLOB_PATH);
       if (!match) return;
 
-      const fetchRes = await fetch(`${match.url}?t=${Date.now()}`, { cache: "no-store" });
+      const blobTime = match.uploadedAt ? new Date(match.uploadedAt).getTime() : 0;
+      if (!force && blobTime > 0 && blobTime === lastAppliedBlobTime) {
+        return;
+      }
+
+      const fetchRes = await fetch(`${match.url}?v=${blobTime || Date.now()}`, { cache: "no-store" });
       if (!fetchRes.ok) return;
 
       const state = (await fetchRes.json()) as CloudCmsState;
       if (!state || typeof state.updatedAt !== "number") return;
-      if (state.updatedAt <= lastAppliedVersion) return;
+      if (!force && state.updatedAt <= lastAppliedVersion) {
+        if (blobTime > 0) lastAppliedBlobTime = blobTime;
+        return;
+      }
 
       const database = getDb();
       const apply = database.transaction(() => {
@@ -160,6 +163,7 @@ export async function ensureCloudSynced(force = false): Promise<void> {
 
       apply();
       lastAppliedVersion = state.updatedAt;
+      if (blobTime > 0) lastAppliedBlobTime = blobTime;
     } catch (err) {
       console.error("ensureCloudSynced error:", err);
     } finally {
@@ -168,6 +172,10 @@ export async function ensureCloudSynced(force = false): Promise<void> {
   })();
 
   await syncInFlight;
+}
+
+export async function prepareDbForMutation(): Promise<void> {
+  await ensureCloudSynced(true);
 }
 
 export async function getLiveSiteContent() {
@@ -210,7 +218,7 @@ export async function syncDbToCloud(): Promise<void> {
     });
 
     lastAppliedVersion = updatedAt;
-    lastCheckTime = updatedAt;
+    lastAppliedBlobTime = updatedAt;
   } catch (err) {
     console.error("syncDbToCloud error:", err);
   }
