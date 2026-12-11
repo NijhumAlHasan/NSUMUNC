@@ -241,6 +241,7 @@ export default function HomeNsuMunClient({
       </section>
 
       {/* 2. ABOUT US */}
+      {settings.home_show_about !== "false" && (
       <section className="py-20 bg-white border-b border-slate-200" id="about">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
@@ -293,8 +294,10 @@ export default function HomeNsuMunClient({
           </div>
         </div>
       </section>
+      )}
 
       {/* 3. RECENT EVENTS (3 Alternating Feature Blocks) */}
+      {settings.home_show_recent_events !== "false" && (
       <section className="py-20 bg-[#F7F8FA] border-b border-slate-200" id="events">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="mb-12">
@@ -360,8 +363,10 @@ export default function HomeNsuMunClient({
           </div>
         </div>
       </section>
+      )}
 
       {/* 4. BROCHURES */}
+      {settings.home_show_brochures !== "false" && (
       <section className="py-20 bg-white border-b border-slate-200" id="brochures">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="mb-12">
@@ -397,9 +402,10 @@ export default function HomeNsuMunClient({
           </div>
         </div>
       </section>
+      )}
 
       {/* 5. LATEST ANNOUNCEMENTS */}
-      {announcements.length > 0 && (
+      {settings.home_show_updates !== "false" && announcements.length > 0 && (
         <section className="py-16 bg-[#F4F7FB] border-b border-slate-200" id="updates">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="mb-8">
@@ -429,6 +435,7 @@ export default function HomeNsuMunClient({
       )}
 
       {/* 6. OUR AFFILIATES */}
+      {settings.home_show_affiliates !== "false" && (
       <section className="py-16 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
@@ -466,6 +473,7 @@ export default function HomeNsuMunClient({
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }

@@ -565,16 +565,16 @@ img, svg, video, canvas {
   color: rgba(255, 255, 255, 0.68) !important;
 }
 
-.admin-light-theme button[class*="bg-[#0B1B3B]"],
-.admin-light-theme a[class*="bg-[#0B1B3B]"],
-.admin-light-theme button[class*="bg-[#001433]"],
-.admin-light-theme a[class*="bg-[#001433]"],
-.admin-light-theme button[class*="bg-[#09529E]"],
-.admin-light-theme a[class*="bg-[#09529E]"],
-.admin-light-theme button[class*="bg-un-blue"],
-.admin-light-theme button[class*="bg-emerald-600"],
-.admin-light-theme button[class*="bg-red-600"],
-.admin-light-theme button[class*="bg-sky-600"],
+.admin-light-theme button[class~="bg-[#0B1B3B]"],
+.admin-light-theme a[class~="bg-[#0B1B3B]"],
+.admin-light-theme button[class~="bg-[#001433]"],
+.admin-light-theme a[class~="bg-[#001433]"],
+.admin-light-theme button[class~="bg-[#09529E]"],
+.admin-light-theme a[class~="bg-[#09529E]"],
+.admin-light-theme button[class~="bg-un-blue"],
+.admin-light-theme button[class~="bg-emerald-600"],
+.admin-light-theme button[class~="bg-red-600"],
+.admin-light-theme button[class~="bg-sky-600"],
 .admin-light-theme .btn-primary {
   color: #FFFFFF !important;
 }

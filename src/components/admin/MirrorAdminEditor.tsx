@@ -576,27 +576,48 @@ export default function MirrorAdminEditor({
         </section>
 
         {/* 3. ABOUT US MIRROR */}
-        <section className="py-16 bg-white border-b border-slate-200 px-6 sm:px-10">
+        <section className={`py-16 bg-white border-b border-slate-200 px-6 sm:px-10 ${settings.home_show_about === "false" ? "opacity-55" : ""}`}>
           <div className="max-w-6xl mx-auto">
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
               <div>
-                <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#09529E] mb-1">
-                  {about.label}
-                </span>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#09529E]">
+                    {about.label}
+                  </span>
+                  {settings.home_show_about === "false" && (
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                      Hidden on Live Site
+                    </span>
+                  )}
+                </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-[#001433]">
                   {about.heading}
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setAboutDraft(about);
-                  setModal("about");
-                }}
-                className="px-4 py-2 rounded-md bg-[#09529E] text-white text-xs font-bold hover:bg-[#001433] cursor-pointer"
-              >
-                Edit About Us
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSaveSubset(
+                      { home_show_about: settings.home_show_about === "false" ? "true" : "false" },
+                      settings.home_show_about === "false" ? "About section shown on live site." : "About section hidden from live site."
+                    )
+                  }
+                  className="px-3.5 py-2 rounded-md border border-slate-300 text-[#001433] text-xs font-bold hover:border-[#09529E] cursor-pointer"
+                >
+                  {settings.home_show_about === "false" ? "Show Section" : "Hide Section"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAboutDraft(about);
+                    setModal("about");
+                  }}
+                  className="px-4 py-2 rounded-md bg-[#09529E] text-white text-xs font-bold hover:bg-[#001433] cursor-pointer"
+                >
+                  Edit About Us
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
@@ -630,31 +651,64 @@ export default function MirrorAdminEditor({
         </section>
 
         {/* 4. RECENT EVENTS MIRROR */}
-        <section className="py-16 bg-[#F7F8FA] border-b border-slate-200 px-6 sm:px-10">
+        <section className={`py-16 bg-[#F7F8FA] border-b border-slate-200 px-6 sm:px-10 ${settings.home_show_recent_events === "false" ? "opacity-55" : ""}`}>
           <div className="max-w-6xl mx-auto">
-            <div className="flex items-center justify-between mb-10">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-10">
               <div>
-                <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#09529E] mb-1">
-                  {settings.home_events_kicker || "EVENTS"}
-                </span>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#09529E]">
+                    {settings.home_events_kicker || "EVENTS"}
+                  </span>
+                  {settings.home_show_recent_events === "false" && (
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                      Hidden on Live Site
+                    </span>
+                  )}
+                </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-[#001433]">
                   {settings.home_events_heading || "RECENT EVENTS"}
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setEventsDraft(recentEvents);
-                  setEventsMeta({
-                    kicker: settings.home_events_kicker || "EVENTS",
-                    heading: settings.home_events_heading || "RECENT EVENTS",
-                  });
-                  setModal("recentEvents");
-                }}
-                className="px-4 py-2 rounded-md bg-[#09529E] text-white text-xs font-bold hover:bg-[#001433] cursor-pointer"
-              >
-                Edit Recent Events
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSaveSubset(
+                      { home_show_recent_events: settings.home_show_recent_events === "false" ? "true" : "false" },
+                      settings.home_show_recent_events === "false" ? "Recent Events section shown." : "Recent Events section hidden."
+                    )
+                  }
+                  className="px-3.5 py-2 rounded-md border border-slate-300 text-[#001433] text-xs font-bold hover:border-[#09529E] cursor-pointer"
+                >
+                  {settings.home_show_recent_events === "false" ? "Show Section" : "Hide Section"}
+                </button>
+                {recentEvents.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setEventsDraft([]);
+                      await onSaveSubset({ home_recent_events_json: JSON.stringify([]) }, "All recent event cards deleted.");
+                    }}
+                    className="px-3.5 py-2 rounded-md bg-red-600 text-white text-xs font-bold hover:bg-red-700 cursor-pointer"
+                  >
+                    Delete All
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEventsDraft(recentEvents);
+                    setEventsMeta({
+                      kicker: settings.home_events_kicker || "EVENTS",
+                      heading: settings.home_events_heading || "RECENT EVENTS",
+                    });
+                    setModal("recentEvents");
+                  }}
+                  className="px-4 py-2 rounded-md bg-[#09529E] text-white text-xs font-bold hover:bg-[#001433] cursor-pointer"
+                >
+                  Edit Recent Events
+                </button>
+              </div>
             </div>
 
             <div className="space-y-6">
@@ -706,31 +760,64 @@ export default function MirrorAdminEditor({
         </section>
 
         {/* 5. BROCHURES MIRROR */}
-        <section className="py-16 bg-white border-b border-slate-200 px-6 sm:px-10">
+        <section className={`py-16 bg-white border-b border-slate-200 px-6 sm:px-10 ${settings.home_show_brochures === "false" ? "opacity-55" : ""}`}>
           <div className="max-w-6xl mx-auto">
-            <div className="flex items-center justify-between mb-10">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-10">
               <div>
-                <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#09529E] mb-1">
-                  {settings.home_brochures_kicker || "PUBLICATIONS"}
-                </span>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#09529E]">
+                    {settings.home_brochures_kicker || "PUBLICATIONS"}
+                  </span>
+                  {settings.home_show_brochures === "false" && (
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                      Hidden on Live Site
+                    </span>
+                  )}
+                </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-[#001433]">
                   {settings.home_brochures_heading || "BROCHURES"}
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setBrochuresDraft(brochures);
-                  setBrochuresMeta({
-                    kicker: settings.home_brochures_kicker || "PUBLICATIONS",
-                    heading: settings.home_brochures_heading || "BROCHURES",
-                  });
-                  setModal("brochures");
-                }}
-                className="px-4 py-2 rounded-md bg-[#09529E] text-white text-xs font-bold hover:bg-[#001433] cursor-pointer"
-              >
-                Edit Brochures
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSaveSubset(
+                      { home_show_brochures: settings.home_show_brochures === "false" ? "true" : "false" },
+                      settings.home_show_brochures === "false" ? "Brochures section shown." : "Brochures section hidden."
+                    )
+                  }
+                  className="px-3.5 py-2 rounded-md border border-slate-300 text-[#001433] text-xs font-bold hover:border-[#09529E] cursor-pointer"
+                >
+                  {settings.home_show_brochures === "false" ? "Show Section" : "Hide Section"}
+                </button>
+                {brochures.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setBrochuresDraft([]);
+                      await onSaveSubset({ home_brochures_json: JSON.stringify([]) }, "All brochure cards deleted.");
+                    }}
+                    className="px-3.5 py-2 rounded-md bg-red-600 text-white text-xs font-bold hover:bg-red-700 cursor-pointer"
+                  >
+                    Delete All
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBrochuresDraft(brochures);
+                    setBrochuresMeta({
+                      kicker: settings.home_brochures_kicker || "PUBLICATIONS",
+                      heading: settings.home_brochures_heading || "BROCHURES",
+                    });
+                    setModal("brochures");
+                  }}
+                  className="px-4 py-2 rounded-md bg-[#09529E] text-white text-xs font-bold hover:bg-[#001433] cursor-pointer"
+                >
+                  Edit Brochures
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -764,18 +851,53 @@ export default function MirrorAdminEditor({
         </section>
 
         {/* 6. LATEST UPDATES (ANNOUNCEMENTS) MIRROR */}
-        <section className="py-16 bg-white border-b border-slate-200 px-6 sm:px-10">
+        <section className={`py-16 bg-white border-b border-slate-200 px-6 sm:px-10 ${settings.home_show_updates === "false" ? "opacity-55" : ""}`}>
           <div className="max-w-6xl mx-auto">
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
               <div>
-                <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#09529E] mb-1">
-                  {settings.home_updates_kicker || "BULLETIN BOARD"}
-                </span>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#09529E]">
+                    {settings.home_updates_kicker || "BULLETIN BOARD"}
+                  </span>
+                  {settings.home_show_updates === "false" && (
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                      Hidden on Live Site
+                    </span>
+                  )}
+                </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-[#001433]">
                   {settings.home_updates_heading || "LATEST UPDATES"}
                 </h2>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSaveSubset(
+                      { home_show_updates: settings.home_show_updates === "false" ? "true" : "false" },
+                      settings.home_show_updates === "false" ? "Latest Updates section shown." : "Latest Updates section hidden."
+                    )
+                  }
+                  className="px-3.5 py-2 rounded-md border border-slate-300 text-[#001433] text-xs font-bold hover:border-[#09529E] cursor-pointer"
+                >
+                  {settings.home_show_updates === "false" ? "Show Section" : "Hide Section"}
+                </button>
+                {announcements.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await Promise.all(
+                        announcements.map((a) => fetch(`/api/admin/announcements/${a.id}`, { method: "DELETE" }))
+                      );
+                      setAnnouncements([]);
+                      notify("All updates deleted.");
+                      router.refresh();
+                    }}
+                    className="px-3.5 py-2 rounded-md bg-red-600 text-white text-xs font-bold hover:bg-red-700 cursor-pointer"
+                  >
+                    Delete All
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -873,31 +995,64 @@ export default function MirrorAdminEditor({
         </section>
 
         {/* 8. OUR AFFILIATES MIRROR */}
-        <section className="py-16 bg-[#F7F8FA] border-b border-slate-200 px-6 sm:px-10">
+        <section className={`py-16 bg-[#F7F8FA] border-b border-slate-200 px-6 sm:px-10 ${settings.home_show_affiliates === "false" ? "opacity-55" : ""}`}>
           <div className="max-w-6xl mx-auto">
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
               <div>
-                <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#09529E] mb-1">
-                  {settings.home_affiliates_kicker || "PARTNERS & HOST"}
-                </span>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#09529E]">
+                    {settings.home_affiliates_kicker || "PARTNERS & HOST"}
+                  </span>
+                  {settings.home_show_affiliates === "false" && (
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                      Hidden on Live Site
+                    </span>
+                  )}
+                </div>
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-[#001433]">
                   {settings.home_affiliates_heading || "OUR AFFILIATES"}
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setAffiliatesDraft(affiliates);
-                  setAffiliatesMeta({
-                    kicker: settings.home_affiliates_kicker || "PARTNERS & HOST",
-                    heading: settings.home_affiliates_heading || "OUR AFFILIATES",
-                  });
-                  setModal("affiliates");
-                }}
-                className="px-4 py-2 rounded-md bg-[#09529E] text-white text-xs font-bold hover:bg-[#001433] cursor-pointer"
-              >
-                Edit Affiliates
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onSaveSubset(
+                      { home_show_affiliates: settings.home_show_affiliates === "false" ? "true" : "false" },
+                      settings.home_show_affiliates === "false" ? "Affiliates section shown." : "Affiliates section hidden."
+                    )
+                  }
+                  className="px-3.5 py-2 rounded-md border border-slate-300 text-[#001433] text-xs font-bold hover:border-[#09529E] cursor-pointer"
+                >
+                  {settings.home_show_affiliates === "false" ? "Show Section" : "Hide Section"}
+                </button>
+                {affiliates.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setAffiliatesDraft([]);
+                      await onSaveSubset({ home_affiliates_json: JSON.stringify([]) }, "All affiliate cards deleted.");
+                    }}
+                    className="px-3.5 py-2 rounded-md bg-red-600 text-white text-xs font-bold hover:bg-red-700 cursor-pointer"
+                  >
+                    Delete All
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAffiliatesDraft(affiliates);
+                    setAffiliatesMeta({
+                      kicker: settings.home_affiliates_kicker || "PARTNERS & HOST",
+                      heading: settings.home_affiliates_heading || "OUR AFFILIATES",
+                    });
+                    setModal("affiliates");
+                  }}
+                  className="px-4 py-2 rounded-md bg-[#09529E] text-white text-xs font-bold hover:bg-[#001433] cursor-pointer"
+                >
+                  Edit Affiliates
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
