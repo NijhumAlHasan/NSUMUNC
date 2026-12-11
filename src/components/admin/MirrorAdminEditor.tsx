@@ -711,51 +711,81 @@ export default function MirrorAdminEditor({
               </div>
             </div>
 
-            <div className="space-y-6">
-              {recentEvents.map((ev, idx) => {
-                const isReversed = idx % 2 === 1;
-                const panelBg = idx % 2 === 1 ? "bg-[#09529E]" : "bg-[#001433]";
-                return (
-                  <div
-                    key={idx}
-                    className="grid grid-cols-1 lg:grid-cols-12 rounded-xl overflow-hidden border border-slate-200 bg-white"
-                  >
-                    <div
-                      className={`lg:col-span-6 relative min-h-[220px] ${
-                        isReversed ? "lg:order-2" : ""
-                      }`}
-                    >
-                      <Image src={ev.image} alt={ev.title} fill className="object-cover" />
-                    </div>
-                    <div
-                      className={`lg:col-span-6 ${panelBg} text-white p-8 flex flex-col justify-center ${
-                        isReversed ? "lg:order-1" : ""
-                      }`}
-                    >
+            {recentEvents.length > 0 && (
+              <div className="space-y-6">
+                {/* Lead Featured Event (01) */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden border border-slate-200 bg-[#07142B] text-white">
+                  <div className="lg:col-span-7 relative min-h-[240px]">
+                    <Image src={recentEvents[0].image} alt={recentEvents[0].title} fill className="object-cover" />
+                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm text-[10px] font-bold uppercase tracking-widest text-white">
+                      01 · Featured
+                    </span>
+                  </div>
+                  <div className="lg:col-span-5 p-7 flex flex-col justify-between bg-[#07142B]">
+                    <div>
                       <div className="text-xs font-bold uppercase tracking-wider text-[#6EC1E4] mb-1">
-                        {ev.subtitle}
+                        {recentEvents[0].subtitle}
                       </div>
-                      <h3 className="text-2xl font-extrabold text-white mb-2">{ev.title}</h3>
-                      <p className="text-sm text-white/85 mb-4">{ev.description}</p>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-xs font-bold text-white">See More ⇢</span>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const next = recentEvents.filter((_, i) => i !== idx);
-                            setEventsDraft(next);
-                            await onSaveSubset({ home_recent_events_json: JSON.stringify(next) }, "Recent event deleted.");
-                          }}
-                          className="px-3 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
-                        >
-                          Delete
-                        </button>
-                      </div>
+                      <h3 className="text-2xl font-extrabold text-white mb-2">{recentEvents[0].title}</h3>
+                      <p className="text-sm text-white/85 mb-4">{recentEvents[0].description}</p>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 pt-3 border-t border-white/10">
+                      <span className="text-xs font-bold text-white">Explore Event ⇢</span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const next = recentEvents.filter((_, i) => i !== 0);
+                          setEventsDraft(next);
+                          await onSaveSubset({ home_recent_events_json: JSON.stringify(next) }, "Recent event deleted.");
+                        }}
+                        className="px-3 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                      >
+                        Delete
+                      </button>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+
+                {/* Secondary Events Grid (02, 03...) */}
+                {recentEvents.length > 1 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {recentEvents.slice(1).map((ev, idx) => (
+                      <div key={idx + 1} className="bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between">
+                        <div>
+                          <div className="relative aspect-[16/10] bg-slate-100">
+                            <Image src={ev.image} alt={ev.title} fill className="object-cover" />
+                            <span className="absolute top-3 left-3 w-8 h-8 rounded-full bg-[#001433]/85 text-white text-xs font-extrabold flex items-center justify-center">
+                              {String(idx + 2).padStart(2, "0")}
+                            </span>
+                          </div>
+                          <div className="p-6">
+                            <div className="text-[11px] font-bold uppercase tracking-wider text-[#09529E] mb-1">
+                              {ev.subtitle}
+                            </div>
+                            <h3 className="text-xl font-extrabold text-[#001433] mb-2">{ev.title}</h3>
+                            <p className="text-sm text-[#54595F]">{ev.description}</p>
+                          </div>
+                        </div>
+                        <div className="px-6 pb-5 pt-3 border-t border-slate-100 flex items-center justify-between">
+                          <span className="text-xs font-bold text-[#09529E]">See More ⇢</span>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const next = recentEvents.filter((_, i) => i !== idx + 1);
+                              setEventsDraft(next);
+                              await onSaveSubset({ home_recent_events_json: JSON.stringify(next) }, "Recent event deleted.");
+                            }}
+                            className="px-3 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </section>
 

@@ -296,71 +296,112 @@ export default function HomeNsuMunClient({
       </section>
       )}
 
-      {/* 3. RECENT EVENTS (3 Alternating Feature Blocks) */}
+      {/* 3. RECENT EVENTS (Asymmetric Lead Spread + Numbered Editorial Grid) */}
       {settings.home_show_recent_events !== "false" && (
       <section className="py-20 bg-[#F7F8FA] border-b border-slate-200" id="events">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="mb-12">
-            <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#09529E] mb-2">
-              {settings.home_events_kicker || "EVENTS"}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#001433]">
-              {settings.home_events_heading || "RECENT EVENTS"}
-            </h2>
-          </div>
-
-          <div className="space-y-8 mb-12">
-            {recentEvents.map((ev, idx) => {
-              const isReversed = idx % 2 === 1;
-              const panelBg = idx % 2 === 1 ? "bg-[#09529E]/90 backdrop-blur-xl" : "liquid-glass-dark";
-              return (
-                <article
-                  key={idx}
-                  className="bg-white border border-slate-200 shadow-sm grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden p-2 gap-2"
-                >
-                  <div
-                    className={`lg:col-span-6 relative min-h-[260px] sm:min-h-[320px] rounded-xl overflow-hidden ${
-                      isReversed ? "lg:order-2" : ""
-                    }`}
-                  >
-                    <Image src={ev.image} alt={ev.title} fill className="object-cover" />
-                  </div>
-                  <div
-                    className={`lg:col-span-6 ${panelBg} text-white rounded-xl p-8 sm:p-12 flex flex-col justify-center ${
-                      isReversed ? "lg:order-1" : ""
-                    }`}
-                  >
-                    <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#6EC1E4] mb-2">
-                      {ev.subtitle}
-                    </div>
-                    <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-4">
-                      {ev.title}
-                    </h3>
-                    <p className="text-sm sm:text-base text-white/85 leading-relaxed mb-6">
-                      {ev.description}
-                    </p>
-                    <div>
-                      <Link
-                        href={ev.href || "/events"}
-                        className="inline-flex items-center gap-2 text-sm font-bold text-white hover:text-[#6EC1E4] transition-colors"
-                      >
-                        See More ⇢
-                      </Link>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-
-          <div className="text-center">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-10 border-b border-slate-200">
+            <div>
+              <span className="block text-xs font-bold uppercase tracking-[0.18em] text-[#09529E] mb-2">
+                {settings.home_events_kicker || "EVENTS"}
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#001433] tracking-tight">
+                {settings.home_events_heading || "RECENT EVENTS"}
+              </h2>
+            </div>
             <Link
               href="/events"
-              className="inline-block px-8 py-3.5 rounded-md bg-[#09529E] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#001433] transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#09529E] hover:text-[#001433] transition-colors"
             >
-              See All Events
+              See All Events ⇢
             </Link>
           </div>
+
+          {recentEvents.length > 0 && (
+            <div className="space-y-8">
+              {/* Lead Featured Event Spread (01) */}
+              <article className="group grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden border border-slate-200/80 bg-[#07142B] text-white shadow-lg">
+                <div className="lg:col-span-7 relative min-h-[280px] sm:min-h-[380px] overflow-hidden">
+                  <Image
+                    src={recentEvents[0].image}
+                    alt={recentEvents[0].title}
+                    fill
+                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#07142B]/70 via-transparent to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-[#07142B]/40" />
+                  <span className="absolute top-5 left-5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[11px] font-bold tracking-widest uppercase text-white">
+                    01 · Featured
+                  </span>
+                </div>
+                <div className="lg:col-span-5 p-8 sm:p-11 flex flex-col justify-between bg-gradient-to-b from-[#0A1D3F] to-[#07142B]">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-[0.18em] text-[#6EC1E4] mb-3">
+                      {recentEvents[0].subtitle}
+                    </div>
+                    <h3 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight mb-4">
+                      {recentEvents[0].title}
+                    </h3>
+                    <p className="text-sm sm:text-base text-white/80 leading-relaxed mb-6">
+                      {recentEvents[0].description}
+                    </p>
+                  </div>
+                  <div className="pt-5 border-t border-white/10">
+                    <Link
+                      href={recentEvents[0].href || "/events"}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#09529E] hover:bg-[#218CED] text-white text-xs font-bold uppercase tracking-wider transition-colors"
+                    >
+                      Explore Event ⇢
+                    </Link>
+                  </div>
+                </div>
+              </article>
+
+              {/* Secondary Events Editorial Grid (02, 03...) */}
+              {recentEvents.length > 1 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {recentEvents.slice(1).map((ev, idx) => (
+                    <article
+                      key={idx + 1}
+                      className="group bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[#09529E]/50 transition-colors"
+                    >
+                      <div>
+                        <div className="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+                          <Image
+                            src={ev.image}
+                            alt={ev.title}
+                            fill
+                            className="object-cover group-hover:scale-105 transition-transform duration-700"
+                          />
+                          <span className="absolute top-4 left-4 w-9 h-9 rounded-full bg-[#001433]/85 backdrop-blur-sm text-white text-xs font-extrabold flex items-center justify-center">
+                            {String(idx + 2).padStart(2, "0")}
+                          </span>
+                        </div>
+                        <div className="p-7">
+                          <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#09529E] mb-2">
+                            {ev.subtitle}
+                          </div>
+                          <h3 className="text-xl sm:text-2xl font-extrabold text-[#001433] mb-3 leading-snug">
+                            {ev.title}
+                          </h3>
+                          <p className="text-sm text-[#54595F] leading-relaxed">
+                            {ev.description}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="px-7 pb-6 pt-3 border-t border-slate-100">
+                        <Link
+                          href={ev.href || "/events"}
+                          className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#09529E] hover:text-[#001433] transition-colors"
+                        >
+                          See More ⇢
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
       )}

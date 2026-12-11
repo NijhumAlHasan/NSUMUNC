@@ -319,41 +319,47 @@ export default function MirrorSubpages({
 
           <section className="p-6 sm:p-10 bg-[#F7F8FA] space-y-6">
             {events.map((ev, idx) => (
-              <div key={ev.id} className="grid grid-cols-1 lg:grid-cols-12 rounded-xl overflow-hidden border border-slate-200 bg-white">
-                <div className={`lg:col-span-5 relative min-h-[220px] bg-slate-100 ${idx % 2 === 1 ? "lg:order-2" : ""}`}>
+              <div key={ev.id} className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs">
+                <div className={`lg:col-span-6 relative min-h-[220px] bg-slate-100 ${idx % 2 === 1 ? "lg:order-2" : ""}`}>
                   {ev.image && <Image src={ev.image} alt={ev.title} fill className="object-cover" />}
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#001433]/85 text-white text-xs font-extrabold">
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
                 </div>
-                <div className={`lg:col-span-7 ${idx % 2 === 1 ? "bg-[#09529E] lg:order-1" : "bg-[#001433]"} text-white p-7 flex flex-col justify-between`}>
+                <div className={`lg:col-span-6 p-7 flex flex-col justify-between ${idx % 2 === 1 ? "lg:order-1" : ""}`}>
                   <div>
-                    <div className="text-xs font-bold uppercase text-[#6EC1E4] mb-1">
+                    <div className="text-xs font-bold uppercase text-[#09529E] mb-1">
                       {ev.year} · {ev.theme || ev.type}
                     </div>
-                    <h2 className="text-2xl font-extrabold text-white mb-2">{ev.title}</h2>
-                    <p className="text-sm text-white/85 mb-4">{ev.description}</p>
+                    <h2 className="text-2xl font-extrabold text-[#001433] mb-2">{ev.title}</h2>
+                    <p className="text-sm text-[#54595F] mb-4">{ev.description}</p>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEvDraft(ev);
-                        setModal("event");
-                      }}
-                      className="px-4 py-1.5 rounded bg-white text-[#001433] text-xs font-bold cursor-pointer"
-                    >
-                      Edit Event
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await fetch(`/api/admin/events/${ev.id}`, { method: "DELETE" });
-                        setEvents(events.filter((x) => x.id !== ev.id));
-                        notify("Event deleted.");
-                        router.refresh();
-                      }}
-                      className="px-3 py-1.5 rounded bg-red-600 text-white text-xs font-bold cursor-pointer"
-                    >
-                      Delete
-                    </button>
+                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <span className="text-xs text-[#54595F]">{ev.date_label}</span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEvDraft(ev);
+                          setModal("event");
+                        }}
+                        className="px-4 py-1.5 rounded bg-[#09529E] text-white text-xs font-bold cursor-pointer"
+                      >
+                        Edit Event
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await fetch(`/api/admin/events/${ev.id}`, { method: "DELETE" });
+                          setEvents(events.filter((x) => x.id !== ev.id));
+                          notify("Event deleted.");
+                          router.refresh();
+                        }}
+                        className="px-3 py-1.5 rounded bg-red-600 text-white text-xs font-bold cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
