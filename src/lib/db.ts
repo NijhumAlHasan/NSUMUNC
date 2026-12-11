@@ -1,8 +1,9 @@
 import Database from "better-sqlite3";
 import path from "path";
 import fs from "fs";
-import { type NavItem, type NavSubItem, defaultNavItems } from "./nav";
+import { type NavItem, defaultNavItems } from "./nav";
 import { type FacultyAdvisorData, defaultFacultyAdvisor } from "./advisor";
+import { NSUMUN_DATA } from "./nsumun-site-data";
 export { type FacultyAdvisorData, defaultFacultyAdvisor };
 import {
   clubInfo as defaultClubInfo,
@@ -34,7 +35,7 @@ if (isVercel) {
 
 let db: Database.Database | null = null;
 let schemaVersion = 0;
-const CURRENT_SCHEMA_VERSION = 3;
+const CURRENT_SCHEMA_VERSION = 5;
 
 function openConnection(): Database.Database {
   const conn = new Database(DB_PATH, { timeout: 5000 });
@@ -114,6 +115,51 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
     "The 14th recruitment cycle welcomed 17 new members into the NSUMUNC family. Orientation was held at AUDI801 on October 12th.",
 
   // Home Sections
+  surface_style: "liquid",
+  navbar_style: "floating",
+  page_transition_style: "dissolve",
+  hero_image: NSUMUN_DATA.hero.image,
+  hero_slides_json: JSON.stringify([
+    "/emun-team.jpg",
+    "/recruitment14-orientation.jpg",
+    "/un-day.jpg",
+  ]),
+  hero_overlay_opacity: "40",
+  hero_height_vh: "84",
+  hero_greeting_show: "true",
+  home_about_json: JSON.stringify({
+    ...NSUMUN_DATA.about,
+    image: "/recruitment14-orientation.jpg",
+  }),
+  home_recent_events_json: JSON.stringify(NSUMUN_DATA.recentEvents),
+  home_brochures_json: JSON.stringify(NSUMUN_DATA.brochures),
+  home_affiliates_json: JSON.stringify(NSUMUN_DATA.affiliates),
+  home_events_kicker: "EVENTS",
+  home_events_heading: "RECENT EVENTS",
+  home_brochures_kicker: "PUBLICATIONS",
+  home_brochures_heading: "BROCHURES",
+  home_eb_kicker: "GOVERNING PANEL",
+  home_eb_heading: "EXECUTIVE BOARD (2026–2027)",
+  home_updates_kicker: "BULLETIN BOARD",
+  home_updates_heading: "LATEST UPDATES",
+  home_affiliates_kicker: "PARTNERS & HOST",
+  home_affiliates_heading: "OUR AFFILIATES",
+  mdps_modules_json: JSON.stringify([
+    { code: "MODULE 01", title: "Rules of Procedure & Diplomatic Protocol", description: "Master formal UN parliamentary procedure, points, motions, moderated and unmoderated caucuses, and speakers' list strategy." },
+    { code: "MODULE 02", title: "Foreign Policy Research & Position Papers", description: "Learn structured country-policy analysis, treaty referencing, and concise academic position paper drafting." },
+    { code: "MODULE 03", title: "Draft Resolutions & Bloc Negotiation", description: "Build consensus across diverse blocs, structure operative clauses, and defend amendments under formal questioning." },
+    { code: "MODULE 04", title: "Crisis Simulations & Rapid Directives", description: "Respond to real-time geopolitical developments with strategic directives, cabinet coordination, and persuasive floor speeches." },
+  ]),
+  registration_pathways_json: JSON.stringify([
+    { tag: "NSU STUDENTS", title: "Club Member Recruitment", description: "Open to undergraduate students of North South University during fall and spring recruitment cycles. Includes access to MDP workshops and intra-campus Mini MUNs.", cta: "Apply via Contact Portal", href: "/contact" },
+    { tag: "DELEGATES & INSTITUTIONS", title: "NSUIMUN Conference Registration", description: "Open to national and international university and high school delegates. Apply individually or as an institutional delegation.", cta: "Inquire for Delegate Slot", href: "/contact" },
+    { tag: "PREPARATION", title: "Delegate Training & Resources", description: "Review Rules of Procedure, study guides, and past conference archives before your committee session begins.", cta: "Explore MDP Training", href: "/mdps" },
+  ]),
+  past_boards_json: JSON.stringify([
+    { tenure: "2025–2026", summary: "Executive Board leading NSUMUNC through national circuits and Eastern MUN 2026.", members: ["President: [Name]", "Vice-President: [Name]", "General Secretary: [Name]"] },
+    { tenure: "2024–2025", summary: "Executive Board organizing intra-university simulations and delegate workshops.", members: ["President: [Name]", "Vice-President: [Name]", "General Secretary: [Name]"] },
+    { tenure: "2023–2024", summary: "Executive Board expanding NSUMUNC's national and international delegation footprint.", members: ["President: [Name]", "Vice-President: [Name]", "General Secretary: [Name]"] },
+  ]),
   announcements_heading: "Latest Updates",
   stats_tag: "by the numbers",
   stats_title: "A Legacy of",
@@ -201,14 +247,14 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   // Team Page
   team_header_tag: "recruitment 14 · leadership",
   team_header_title: "Meet the",
-  team_header_accent: "Secretariat",
+  team_header_accent: "Executive Board",
   team_header_subtitle: "The dedicated individuals shaping the resurgence of NSU Model UN Club.",
   team_awards_tag: "eastern mun 2026",
   team_awards_title: "Recent",
   team_awards_accent: "Award Winners",
   team_awards_subtitle: "Delegates recognized for outstanding diplomacy and journalism.",
   team_cta_tag: "become a leader",
-  team_cta_title: "Want to Join the Secretariat?",
+  team_cta_title: "Want to Join the Executive Board?",
   team_cta_subtitle:
     "We're always looking for passionate, dedicated individuals. If you have a love for diplomacy and a drive for excellence, we want to hear from you.",
   team_cta_btn_label: "Reach Out to Us",

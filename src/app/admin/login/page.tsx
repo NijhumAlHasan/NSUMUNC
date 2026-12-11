@@ -1,11 +1,13 @@
 "use client";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
-  const [error, setError]       = useState("");
-  const [loading, setLoading]   = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -19,11 +21,11 @@ export default function AdminLoginPage() {
         body: JSON.stringify({ password }),
       });
       const data = await res.json();
-      if (res.ok) {
+      if (!res.ok) {
+        setError(data.error || "Invalid credentials");
+      } else {
         router.push("/admin");
         router.refresh();
-      } else {
-        setError(data.error || "Login failed.");
       }
     } catch {
       setError("Network error. Please try again.");
@@ -33,56 +35,70 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 mesh-bg">
+    <div
+      className="min-h-screen flex items-center justify-center px-4 py-16 bg-[#F7F8FA] text-[#0B1B3B]"
+      style={{ fontFamily: "var(--font-outfit), sans-serif" }}
+    >
       <div className="w-full max-w-md">
-        <div className="glass rounded-3xl p-10 border border-white/10 shadow-2xl">
-          {/* Logo */}
+        <div className="bg-white border border-slate-200 rounded-xl p-8 sm:p-10 shadow-sm">
           <div className="text-center mb-8">
-            <div className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center"
-              style={{background:"linear-gradient(135deg, var(--un-blue), var(--gold))"}}>
-              <svg viewBox="0 0 40 40" className="w-9 h-9" fill="none" stroke="white" strokeWidth="1.5">
-                <circle cx="20" cy="20" r="17"/>
-                <ellipse cx="20" cy="20" rx="8" ry="17"/>
-                <line x1="3" y1="20" x2="37" y2="20"/>
-              </svg>
+            <div className="w-12 h-12 rounded-xl bg-[#0B1B3B] text-[#E6A825] flex items-center justify-center mx-auto mb-4 text-lg font-extrabold">
+              UN
             </div>
-            <h1 className="text-2xl font-bold text-white">Admin Panel</h1>
-            <p className="text-sm mt-1" style={{color:"var(--text-muted)"}}>NSU Model UN Club</p>
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#E6A825] block mb-1">
+              NSUMUNC Secretariat
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1B3B]">
+              Admin Sign In
+            </h1>
+            <p className="text-xs text-slate-500 mt-2">
+              Restricted to authorized NSUMUNC Executive Board members.
+            </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider mb-2"
-                style={{color:"var(--text-faint)"}}>
+              <label
+                htmlFor="admin-password"
+                className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5"
+              >
                 Admin Password
               </label>
               <input
+                id="admin-password"
                 type="password"
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                placeholder="Enter admin password"
                 required
                 autoFocus
-                className="input-glass w-full text-base"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+                className="w-full px-4 py-3 rounded-lg bg-[#F7F8FA] border border-slate-200 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#0B1B3B] focus:bg-white"
               />
             </div>
 
             {error && (
-              <div className="glass rounded-xl p-3 border border-red-500/20 text-sm text-red-400">
+              <div className="px-4 py-3 rounded-lg text-xs font-semibold bg-red-50 border border-red-200 text-red-700">
                 {error}
               </div>
             )}
 
-            <button type="submit" disabled={loading}
-              className="w-full py-3.5 rounded-2xl text-white font-bold text-base transition-all hover:brightness-110 disabled:opacity-50"
-              style={{background:"var(--un-blue)"}}>
-              {loading ? "Signing in…" : "Sign In →"}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-3 rounded-lg bg-[#0B1B3B] text-white text-sm font-bold hover:bg-[#162C5B] transition-colors disabled:opacity-60 cursor-pointer"
+            >
+              {loading ? "Signing in..." : "Sign In"}
             </button>
           </form>
 
-          <p className="text-center text-xs mt-6" style={{color:"var(--text-faint)"}}>
-            This area is restricted to authorised NSUMUNC administrators only.
-          </p>
+          <div className="mt-6 pt-5 border-t border-slate-200 text-center">
+            <Link
+              href="/"
+              className="text-xs font-semibold text-slate-500 hover:text-[#0B1B3B] transition-colors"
+            >
+              ← Back to Public Website
+            </Link>
+          </div>
         </div>
       </div>
     </div>

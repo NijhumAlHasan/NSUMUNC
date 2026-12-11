@@ -10,7 +10,8 @@ import { useRouter } from "next/navigation";
  *   - Cmd + Shift + A (Mac)
  *   - Ctrl + Shift + A (Windows/Linux)
  */
-export default function AdminQuickAccess({ isAdmin = false }: { isAdmin?: boolean }) {
+export default function AdminQuickAccess({ isAdmin: _isAdmin = false }: { isAdmin?: boolean }) {
+  void _isAdmin;
   const router = useRouter();
 
   useEffect(() => {

@@ -12,6 +12,7 @@ import type {
 } from "@/lib/db";
 import { type FacultyAdvisorData, defaultFacultyAdvisor } from "@/lib/advisor";
 import { type NavItem, defaultNavItems } from "@/lib/nav";
+import MirrorAdminEditor from "./MirrorAdminEditor";
 
 type Tab =
   | "navigation"
@@ -38,23 +39,34 @@ type Props = {
 /* ── Shared UI helpers ── */
 function Label({ children }: { children: React.ReactNode }) {
   return (
-    <label
-      className="block text-xs font-bold uppercase tracking-wider mb-1.5"
-      style={{ color: "var(--text-muted)" }}
-    >
+    <label className="block text-xs font-bold uppercase tracking-wider mb-1.5 text-slate-600">
       {children}
     </label>
   );
 }
 function Input({ ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className="input-glass w-full" />;
+  return (
+    <input
+      {...props}
+      className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F8FA] border border-slate-200 text-sm text-[#0B1B3B] placeholder:text-slate-400 focus:outline-none focus:border-[#0B1B3B] focus:bg-white transition-colors"
+    />
+  );
 }
 function Textarea({ ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea {...props} className="input-glass w-full resize-none" rows={props.rows ?? 3} />;
+  return (
+    <textarea
+      {...props}
+      className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F8FA] border border-slate-200 text-sm text-[#0B1B3B] placeholder:text-slate-400 focus:outline-none focus:border-[#0B1B3B] focus:bg-white transition-colors resize-none"
+      rows={props.rows ?? 3}
+    />
+  );
 }
 function Select({ children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select {...props} className="input-glass w-full" style={{ background: "rgba(3,6,15,0.88)" }}>
+    <select
+      {...props}
+      className="w-full px-3.5 py-2.5 rounded-lg bg-[#F7F8FA] border border-slate-200 text-sm text-[#0B1B3B] focus:outline-none focus:border-[#0B1B3B] focus:bg-white transition-colors"
+    >
       {children}
     </select>
   );
@@ -65,16 +77,16 @@ function Btn({
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "danger" | "ghost" }) {
   const styles = {
-    primary: { background: "var(--un-blue)", color: "white" },
+    primary: { background: "#0B1B3B", color: "#FFFFFF" },
     danger: {
-      background: "rgba(239,68,68,0.15)",
-      border: "1px solid rgba(239,68,68,0.35)",
-      color: "#f87171",
+      background: "#FEF2F2",
+      border: "1px solid #FECACA",
+      color: "#DC2626",
     },
     ghost: {
-      background: "rgba(255,255,255,0.06)",
-      border: "1px solid rgba(255,255,255,0.15)",
-      color: "var(--text-base)",
+      background: "#FFFFFF",
+      border: "1px solid #E2E8F0",
+      color: "#0B1B3B",
     },
   };
   return (
@@ -256,7 +268,9 @@ export default function AdminDashboard({
   initialSubscribers,
   initialSettings,
 }: Props) {
+  const [viewMode, setViewMode] = useState<"mirror" | "classic">("mirror");
   const [tab, setTab] = useState<Tab>("home");
+  const [announcements, setAnnouncements] = useState<Announcement[]>(initialAnnouncements);
   const [settings, setSettings] = useState<Record<string, string>>(initialSettings);
   const [savingSettings, setSavingSettings] = useState(false);
   const [toast, setToast] = useState<{ text: string; type: "ok" | "err" } | null>(null);
@@ -321,7 +335,7 @@ export default function AdminDashboard({
   ];
 
   return (
-    <div className="min-h-screen pt-16 pb-20" style={{ background: "var(--navy-mid)" }}>
+    <div className="admin-light-theme min-h-screen pt-0 pb-20 bg-[#F7F8FA] text-[#0B1B3B]" style={{ fontFamily: "var(--font-outfit), sans-serif" }}>
       {/* Floating Toast Notification */}
       {toast && (
         <div
@@ -342,7 +356,7 @@ export default function AdminDashboard({
 
       {/* Top bar */}
       <header
-        className="glass-dark border-b sticky top-16 z-40 px-4 sm:px-6 py-3"
+        className="glass-dark border-b sticky top-0 z-40 px-4 sm:px-6 py-3"
         style={{ borderColor: "var(--border-subtle)" }}
       >
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
@@ -365,6 +379,30 @@ export default function AdminDashboard({
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <div className="flex p-0.5 rounded-lg bg-[#F7F8FA] border border-slate-200">
+              <button
+                type="button"
+                onClick={() => setViewMode("mirror")}
+                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  viewMode === "mirror"
+                    ? "bg-[#09529E] text-white"
+                    : "text-[#54595F] hover:text-[#001433]"
+                }`}
+              >
+                ✨ Live Site Mirror
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("classic")}
+                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                  viewMode === "classic"
+                    ? "bg-[#09529E] text-white"
+                    : "text-[#54595F] hover:text-[#001433]"
+                }`}
+              >
+                📋 Classic Tables
+              </button>
+            </div>
             <a
               href="/"
               target="_blank"
@@ -385,6 +423,26 @@ export default function AdminDashboard({
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        {viewMode === "mirror" ? (
+          <MirrorAdminEditor
+            settings={settings}
+            onSaveSubset={saveSettingsSubset}
+            notify={notify}
+            announcements={announcements}
+            setAnnouncements={setAnnouncements}
+            initialEvents={initialEvents}
+            initialTeam={initialTeam}
+            initialAchievements={initialAchievements}
+            initialGallery={initialGallery}
+            initialMessages={initialMessages}
+            initialSubscribers={initialSubscribers}
+            onOpenClassicTab={(targetTab) => {
+              setTab(targetTab);
+              setViewMode("classic");
+            }}
+          />
+        ) : (
+          <>
         {/* Page-by-page Tab nav */}
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
           {tabs.map((t) => (
@@ -520,6 +578,8 @@ export default function AdminDashboard({
             saving={savingSettings}
             notify={notify}
           />
+        )}
+          </>
         )}
       </div>
     </div>
@@ -1144,24 +1204,6 @@ function HomePageTab({
   saving: boolean;
   notify: (text: string, type?: "ok" | "err") => void;
 }) {
-  const parse = <T,>(raw: string | undefined, fb: T): T => {
-    if (!raw) return fb;
-    try {
-      return JSON.parse(raw) as T;
-    } catch {
-      return fb;
-    }
-  };
-
-  const [statsList, setStatsList] = useState<{ value: string; label: string }[]>(() =>
-    parse(settings.stats_json, [
-      { value: "14", label: "Recruitments Completed" },
-      { value: "705+", label: "Instagram Followers" },
-      { value: "5+", label: "NSUIMUN Editions" },
-      { value: "20+", label: "Countries Represented" },
-    ])
-  );
-
   const [heroButtons, setHeroButtons] = useState<{ label: string; href: string; variant: "blue" | "gold" | "glass" }[]>(() => {
     try {
       if (settings.hero_buttons_json) {
@@ -1211,34 +1253,12 @@ function HomePageTab({
     updateHeroButtons(copy);
   };
 
-  const [marqueeList, setMarqueeList] = useState<string[]>(() =>
-    parse(settings.marquee_json, [
-      "NSU MODEL UN CLUB",
-      "DIPLOMACY AT ITS BEST",
-      "SHAPE THE RESURGENCE",
-    ])
-  );
-
-  const saveStatsAndMarquee = async () => {
-    await onSaveSubset(
-      {
-        stats_tag: settings.stats_tag ?? "",
-        stats_title: settings.stats_title ?? "",
-        stats_accent: settings.stats_accent ?? "",
-        stats_subtitle: settings.stats_subtitle ?? "",
-        stats_json: JSON.stringify(statsList),
-        marquee_json: JSON.stringify(marqueeList.filter((m) => m.trim().length > 0)),
-      },
-      "Stats Counters & Marquee Ticker saved ✓"
-    );
-  };
-
   return (
     <div className="space-y-8">
       {/* 1A. Hero Section */}
       <SettingsCard
-        title="🏠 1. Home Hero Banner & Rotating Circular Stamp"
-        subtitle="Top banner of your website — headlines, description, badge text, and rotating circular stamp."
+        title="🏠 1. Home Hero Banner"
+        subtitle="Top banner of your website — headlines, tagline, and description."
         settings={settings}
         onSettingsChange={onSettingsChange}
         onSaveKeys={onSaveKeys}
@@ -1247,12 +1267,10 @@ function HomePageTab({
         fields={[
           ["hero_tag", "Small Top Bracket Tag", "where diplomacy goes global"],
           ["hero_badge_text", "Live Pill Badge Text", "Recruitment 14 · Shape the Resurgence"],
-          ["hero_headline_1", "Main Headline Line 1 (White)", "NSU Model"],
-          ["hero_headline_2", "Main Headline Line 2 (Blue/Gold Gradient)", "UN Club"],
-          ["hero_tagline", "Italic Quote Under Headline", "Diplomacy at its Best"],
+          ["hero_headline_1", "Main Headline Line 1", "NSU Model"],
+          ["hero_headline_2", "Main Headline Line 2", "UN Club"],
+          ["hero_tagline", "Tagline Under Headline", "Diplomacy at its Best"],
           ["hero_subtext", "Hero Description Paragraph", "", "textarea"],
-          ["hero_stamp_text", "Rotating Circular Stamp Text", "NSUMUNC • DIPLOMACY AT ITS BEST • "],
-          ["hero_scroll_hint", "Text Under Circular Stamp", "(scroll to explore)"],
         ]}
       />
 
@@ -1434,166 +1452,6 @@ function HomePageTab({
         </div>
         <AnnouncementsManager initial={initialAnnouncements} notify={notify} />
       </div>
-
-      {/* 1C. Stats Counters & Marquee Ticker */}
-      <div className="glass rounded-2xl p-6 border border-white/15 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h2 className="text-white font-extrabold text-lg">📊 3. Stats Counters &amp; Scrolling Marquee Band</h2>
-            <p className="text-xs mt-0.5" style={{ color: "var(--text-faint)" }}>
-              Edit the animated number counters (shared on Home &amp; About) and scrolling ticker words.
-            </p>
-          </div>
-          <Btn onClick={saveStatsAndMarquee} disabled={saving}>
-            {saving ? "Saving…" : "💾 Save Stats & Marquee"}
-          </Btn>
-        </div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
-            <Label>Stats Section Tag</Label>
-            <Input
-              value={settings.stats_tag ?? ""}
-              onChange={(e) => onSettingsChange({ ...settings, stats_tag: e.target.value })}
-            />
-          </div>
-          <div>
-            <Label>Stats Title</Label>
-            <Input
-              value={settings.stats_title ?? ""}
-              onChange={(e) => onSettingsChange({ ...settings, stats_title: e.target.value })}
-            />
-          </div>
-          <div>
-            <Label>Stats Accent Word</Label>
-            <Input
-              value={settings.stats_accent ?? ""}
-              onChange={(e) => onSettingsChange({ ...settings, stats_accent: e.target.value })}
-            />
-          </div>
-          <div>
-            <Label>Stats Subtitle</Label>
-            <Input
-              value={settings.stats_subtitle ?? ""}
-              onChange={(e) => onSettingsChange({ ...settings, stats_subtitle: e.target.value })}
-            />
-          </div>
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between mb-3">
-            <Label>Stat Counter Cards</Label>
-            <Btn
-              variant="ghost"
-              onClick={() => setStatsList([...statsList, { value: "10+", label: "New Stat" }])}
-            >
-              + Add Counter Card
-            </Btn>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {statsList.map((st, idx) => (
-              <div key={idx} className="glass-blue rounded-xl p-4 border border-white/15 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs font-mono font-bold" style={{ color: "var(--gold-bright)" }}>
-                    Card #{idx + 1}
-                  </span>
-                  <button
-                    onClick={() => setStatsList(statsList.filter((_, i) => i !== idx))}
-                    className="text-xs text-red-400 hover:text-red-300 font-bold"
-                  >
-                    Remove
-                  </button>
-                </div>
-                <Input
-                  value={st.value}
-                  onChange={(e) => {
-                    const copy = [...statsList];
-                    copy[idx] = { ...copy[idx], value: e.target.value };
-                    setStatsList(copy);
-                  }}
-                  placeholder="705+"
-                />
-                <Input
-                  value={st.label}
-                  onChange={(e) => {
-                    const copy = [...statsList];
-                    copy[idx] = { ...copy[idx], label: e.target.value };
-                    setStatsList(copy);
-                  }}
-                  placeholder="Instagram Followers"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <Label>Scrolling Marquee Ticker Phrases (One phrase per line)</Label>
-          <Textarea
-            rows={4}
-            value={marqueeList.join("\n")}
-            onChange={(e) => setMarqueeList(e.target.value.split("\n"))}
-          />
-        </div>
-      </div>
-
-      {/* 1D. Milestones Showcase Section Heading */}
-      <SettingsCard
-        title="🎞️ 4. Interactive Milestones Section Heading"
-        subtitle="Heading above the interactive 001–004 events showcase on the Home page (edit the events themselves in the 📅 Events tab)."
-        settings={settings}
-        onSettingsChange={onSettingsChange}
-        onSaveKeys={onSaveKeys}
-        saving={saving}
-        notify={notify}
-        fields={[
-          ["showcase_tag", "Section Bracket Tag", "explore milestones"],
-          ["showcase_title", "Section Title", "Conferences &"],
-          ["showcase_accent", "Section Gradient Accent", "Flagship Editions"],
-          ["showcase_subtitle", "Section Subtitle", "", "textarea"],
-        ]}
-      />
-
-      {/* 1E. UN Day Spotlight Card */}
-      <SettingsCard
-        title="🕊️ 5. UN Day / Featured Spotlight Card"
-        subtitle="Large image + quote feature card on the Home page."
-        settings={settings}
-        onSettingsChange={onSettingsChange}
-        onSaveKeys={onSaveKeys}
-        saving={saving}
-        notify={notify}
-        fields={[
-          ["unday_tag", "Spotlight Bracket Tag", "october 24 · un day"],
-          ["unday_title", "Spotlight Title", "United Nations Day"],
-          ["unday_quote", "Theme Quote (Gold Italic)", "Stronger Together for a More Peaceful and Sustainable World"],
-          ["unday_description", "Spotlight Description", "", "textarea"],
-          ["unday_image", "Spotlight Photo", "/un-day.jpg", "image"],
-          ["unday_blockquote", "Bottom Blockquote Text", "", "textarea"],
-          ["unday_blockquote_author", "Blockquote Author", "Dag Hammarskjöld"],
-        ]}
-      />
-
-      {/* 1F. Home Bottom CTA */}
-      <SettingsCard
-        title="🚀 6. Home Page Bottom Call-To-Action"
-        subtitle="Final section at the bottom of the Home page."
-        settings={settings}
-        onSettingsChange={onSettingsChange}
-        onSaveKeys={onSaveKeys}
-        saving={saving}
-        notify={notify}
-        fields={[
-          ["home_cta_tag", "Bottom CTA Bracket Tag", "start your journey"],
-          ["home_cta_title", "Bottom CTA Title", "Ready to Become a"],
-          ["home_cta_accent", "Bottom CTA Accent Word", "Diplomat?"],
-          ["home_cta_subtitle", "Bottom CTA Subtitle", "", "textarea"],
-          ["home_cta_btn1_label", "Primary Button Label (Gold)", "Apply Now"],
-          ["home_cta_btn1_href", "Primary Button Link", "/contact"],
-          ["home_cta_btn2_label", "Secondary Button Label", "Learn More"],
-          ["home_cta_btn2_href", "Secondary Button Link", "/about"],
-        ]}
-      />
     </div>
   );
 }
@@ -1613,7 +1471,7 @@ function AnnouncementsManager({
 
   const reload = async () => {
     try {
-      const r = await fetch(`/api/admin/announcements?_t=${Date.now()}`, { cache: "no-store" });
+      const r = await fetch("/api/admin/announcements", { cache: "no-store" });
       if (r.ok) {
         const d = await r.json();
         if (Array.isArray(d.announcements)) {
@@ -1889,47 +1747,34 @@ function AboutPageTab({
 
   return (
     <div className="space-y-8">
-      {/* 2A. About Header & Our Story */}
+      {/* 2A. About Header */}
       <SettingsCard
-        title="📖 1. About Page Header & Our Story"
-        subtitle="Top banner and the 3 story paragraphs on the About page."
+        title="📖 1. About Page Header"
+        subtitle="Top banner on the /about page."
         settings={settings}
         onSettingsChange={onSettingsChange}
         onSaveKeys={onSaveKeys}
         saving={saving}
         notify={notify}
         fields={[
-          ["about_header_tag", "Header Bracket Tag", "about agency & legacy"],
-          ["about_header_title", "Header Title", "Who We"],
-          ["about_header_accent", "Header Accent Word", "Are"],
+          ["about_header_tag", "Header Bracket Tag", "OUR IDENTITY & MISSION"],
+          ["about_header_title", "Header Title", "About"],
+          ["about_header_accent", "Header Accent Word", "NSUMUNC"],
           ["about_header_subtitle", "Header Subtitle", "", "textarea"],
-          ["about_story_tag", "Story Bracket Tag", "our story"],
-          ["about_story_title", "Story Heading", "A Decade of Diplomatic Excellence"],
-          ["about_story_intro", "Story Paragraph 1 (Introduction)", "", "textarea"],
-          ["about_description", "Story Paragraph 2 (Club Mission & Growth)", "", "textarea"],
-          ["about_story_extra", "Story Paragraph 3 (NSUIMUN Legacy)", "", "textarea"],
         ]}
       />
 
       {/* 2B. Mission & Vision */}
       <SettingsCard
         title="🧭 2. Mission & Vision Section"
-        subtitle="Edit the section heading and both Mission and Vision cards."
+        subtitle="Edit Mission and Vision card statements on /about."
         settings={settings}
         onSettingsChange={onSettingsChange}
         onSaveKeys={onSaveKeys}
         saving={saving}
         notify={notify}
         fields={[
-          ["mission_section_tag", "Section Bracket Tag", "purpose & direction"],
-          ["mission_section_title", "Section Title", "Mission &"],
-          ["mission_section_accent", "Section Accent Word", "Vision"],
-          ["mission_section_subtitle", "Section Subtitle", "", "textarea"],
-          ["mission_card_tag", "Mission Card Tag", "001 · mission"],
-          ["mission_card_title", "Mission Card Heading", "Our Mission"],
           ["mission_text", "Mission Statement Text", "", "textarea"],
-          ["vision_card_tag", "Vision Card Tag", "002 · vision"],
-          ["vision_card_title", "Vision Card Heading", "Our Vision"],
           ["vision_text", "Vision Statement Text", "", "textarea"],
         ]}
       />
@@ -2173,7 +2018,7 @@ function EventsTab({
 
   const reload = async () => {
     try {
-      const r = await fetch(`/api/admin/events?_t=${Date.now()}`, { cache: "no-store" });
+      const r = await fetch("/api/admin/events", { cache: "no-store" });
       if (r.ok) {
         const d = await r.json();
         if (Array.isArray(d.events)) {
@@ -2497,10 +2342,10 @@ function EventsTab({
         ))}
       </div>
 
-      {/* Events Page Header & Bottom CTA Copy */}
+      {/* Events Page Header Copy */}
       <SettingsCard
-        title="📅 Events Page Header & Bottom CTA Copy"
-        subtitle="Edit the banner headlines and bottom call-to-action on /events."
+        title="📅 Events Page Header Copy"
+        subtitle="Edit the banner headlines on /events."
         settings={settings}
         onSettingsChange={onSettingsChange}
         onSaveKeys={onSaveKeys}
@@ -2510,12 +2355,6 @@ function EventsTab({
           ["events_header_title", "Header Title", "NSUIMUN &"],
           ["events_header_accent", "Header Accent Word", "Beyond"],
           ["events_header_subtitle", "Header Subtitle", "", "textarea"],
-          ["events_cta_tag", "Bottom CTA Bracket Tag", "upcoming edition"],
-          ["events_cta_title", "Bottom CTA Title", "Stay Tuned for NSUIMUN 2026"],
-          ["events_cta_subtitle", "Bottom CTA Subtitle", "", "textarea"],
-          ["events_cta_btn1_label", "Bottom CTA Button 1 Label", "Get Notified"],
-          ["events_cta_btn1_href", "Bottom CTA Button 1 Link", "/contact"],
-          ["events_cta_btn2_label", "Bottom CTA Button 2 Label (Facebook)", "Follow on Facebook"],
         ]}
       />
     </div>
@@ -2600,7 +2439,7 @@ function FacultyAdvisorTab({
       {/* Action banner */}
       <div className="glass rounded-2xl p-6 border border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="striver-tag mb-1">academic leadership · separate section</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-[#09529E] block mb-1">academic leadership · separate section</span>
           <h2 className="text-xl sm:text-2xl font-extrabold text-white">Faculty Advisor Manager</h2>
           <p className="text-xs sm:text-sm mt-1" style={{ color: "var(--text-muted)" }}>
             Edit Faculty Advisor profile, official message, photo, quote, and historical milestones.
@@ -2865,7 +2704,7 @@ function TeamTab({
 
   const reload = async () => {
     try {
-      const r = await fetch(`/api/admin/team?_t=${Date.now()}`, { cache: "no-store" });
+      const r = await fetch("/api/admin/team", { cache: "no-store" });
       if (r.ok) {
         const d = await r.json();
         if (Array.isArray(d.team)) {
@@ -3082,14 +2921,14 @@ function TeamTab({
           fields={[
             ["team_header_tag", "Header Bracket Tag", "recruitment 14 · leadership"],
             ["team_header_title", "Header Title", "Meet the"],
-            ["team_header_accent", "Header Accent Word", "Secretariat"],
+            ["team_header_accent", "Header Accent Word", "Executive Board"],
             ["team_header_subtitle", "Header Subtitle", "", "textarea"],
             ["team_awards_tag", "Award Section Tag", "eastern mun 2026"],
             ["team_awards_title", "Award Section Title", "Recent"],
             ["team_awards_accent", "Award Section Accent", "Award Winners"],
             ["team_awards_subtitle", "Award Section Subtitle", "", "textarea"],
             ["team_cta_tag", "Bottom CTA Tag", "become a leader"],
-            ["team_cta_title", "Bottom CTA Title", "Want to Join the Secretariat?"],
+            ["team_cta_title", "Bottom CTA Title", "Want to Join the Executive Board?"],
             ["team_cta_subtitle", "Bottom CTA Subtitle", "", "textarea"],
             ["team_cta_btn_label", "Bottom CTA Button Label", "Reach Out to Us"],
             ["team_cta_btn_href", "Bottom CTA Button Link", "/contact"],
@@ -3396,7 +3235,7 @@ function TeamTab({
                 <span className="badge glass-blue text-[10px]" style={{ color: "var(--gold-bright)" }}>
                   Apex Leadership
                 </span>
-                <h3 className="text-white font-extrabold text-base">Executive Body (Secretariat) Management</h3>
+                <h3 className="text-white font-extrabold text-base">Executive Body Management</h3>
               </div>
               <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
                 Manage the apex leadership of NSUMUNC (Secretary-General, President, USGs, Treasurer). Updates /team and /executive-body.
@@ -3858,7 +3697,7 @@ function GalleryTab({
 
   const reload = async () => {
     try {
-      const r = await fetch(`/api/admin/gallery?_t=${Date.now()}`, { cache: "no-store" });
+      const r = await fetch("/api/admin/gallery", { cache: "no-store" });
       if (r.ok) {
         const d = await r.json();
         if (Array.isArray(d.gallery)) {

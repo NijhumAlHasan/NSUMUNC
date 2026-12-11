@@ -4,9 +4,8 @@ import { connection } from "next/server";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import CustomCursor from "@/components/motion/CustomCursor";
 import AdminQuickAccess from "@/components/AdminQuickAccess";
-import ScrollProgressTop from "@/components/motion/ScrollProgressTop";
+import PageTransition, { type PageTransitionStyle } from "@/components/PageTransition";
 import { cookies, headers } from "next/headers";
 import Link from "next/link";
 import { getSiteContent } from "@/lib/db";
@@ -64,8 +63,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     (Boolean(claimedDevice) && visitorDeviceId === claimedDevice);
 
   return (
-    <html lang="en" className={`${geist.variable} antialiased`}>
-      <body className="min-h-screen bg-navy text-white overflow-x-hidden">
+    <html
+      lang="en"
+      data-surface={settings.surface_style || "liquid"}
+      className={`${geist.variable} antialiased`}
+    >
+      <body className="min-h-screen bg-[#F7F8FA] text-[#0B1B3B] overflow-x-hidden">
         {!isAuthorizedViewer ? (
           <div className="min-h-screen flex items-center justify-center p-4 bg-navy text-white text-center">
             <div className="glass rounded-3xl p-8 sm:p-10 max-w-lg border border-white/15 shadow-2xl">
@@ -94,8 +97,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         ) : (
           <>
-            <CustomCursor />
-            <ScrollProgressTop />
             <AdminQuickAccess isAdmin={isAuthedAdmin} />
             <Navbar
               shortName={settings.club_short_name}
@@ -106,9 +107,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               ctaLabel={settings.nav_cta_label}
               ctaHref={settings.nav_cta_href}
               ctaShow={settings.nav_cta_show !== "false"}
+              navbarStyle={(settings.navbar_style as "floating" | "normal") || "floating"}
               navItems={navItems}
             />
-            <main>{children}</main>
+            <main>
+              <PageTransition
+                transitionStyle={
+                  (settings.page_transition_style as PageTransitionStyle) || "dissolve"
+                }
+                logoImage={settings.club_logo_image || "/uploads/nsumun-logo-official.jpg"}
+                shortName={settings.club_short_name || "NSUMUNC"}
+              >
+                {children}
+              </PageTransition>
+            </main>
             <Footer settings={settings} isAdmin={isAuthedAdmin} />
           </>
         )}
