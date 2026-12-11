@@ -1,5 +1,3 @@
-import Image from "next/image";
-import Link from "next/link";
 import { connection } from "next/server";
 import { getLiveSiteContent } from "@/lib/cloud-sync";
 
@@ -26,7 +24,7 @@ const DEFAULT_PAST_BOARDS: PastBoard[] = [
 
 export default async function LegacyPage() {
   await connection();
-  const { achievements, settings } = await getLiveSiteContent();
+  const { settings } = await getLiveSiteContent();
 
   let pastBoards: PastBoard[] = DEFAULT_PAST_BOARDS;
   try {
@@ -57,7 +55,7 @@ export default async function LegacyPage() {
       </section>
 
       {/* Past Boards (Legacy) */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-b border-slate-200" id="past-boards">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16" id="past-boards">
         <div className="mb-10">
           <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#09529E] block mb-1">
             PAST LEGACY
@@ -82,51 +80,6 @@ export default async function LegacyPage() {
               </ul>
             </article>
           ))}
-        </div>
-      </section>
-
-      {/* Awards & Delegations */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16" id="awards">
-        <div className="mb-10">
-          <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#09529E] block mb-1">
-            RECOGNITION
-          </span>
-          <h2 className="text-3xl font-extrabold text-[#001433]">Awards &amp; Delegations</h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
-          {achievements.map((a) => (
-            <article
-              key={a.id}
-              className="liquid-glass rounded-xl overflow-hidden"
-            >
-              <div className="relative aspect-[16/10] bg-slate-100">
-                {a.image ? (
-                  <Image src={a.image} alt={a.name} fill className="object-cover" />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center text-sm text-slate-400">
-                    NSUMUNC Honor
-                  </div>
-                )}
-              </div>
-              <div className="p-6">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#09529E] mb-1">
-                  {a.conference}
-                </div>
-                <h3 className="text-xl font-bold text-[#001433] mb-1">{a.name}</h3>
-                <p className="text-sm font-semibold text-[#54595F]">{a.award}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div className="mt-12 text-center">
-          <Link
-            href="/gallery"
-            className="inline-block px-7 py-3 rounded-md bg-[#09529E] text-white text-sm font-semibold hover:bg-[#001433] transition-colors"
-          >
-            Browse Photo Gallery ⇢
-          </Link>
         </div>
       </section>
     </div>
