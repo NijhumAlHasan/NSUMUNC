@@ -65,6 +65,7 @@ export default function MirrorAdminEditor({
   initialGallery,
   initialMessages,
   initialSubscribers,
+  onOpenClassicTab,
 }: {
   settings: Record<string, string>;
   onSaveSubset: (updates: Record<string, string>, msg?: string) => Promise<void>;
@@ -77,7 +78,9 @@ export default function MirrorAdminEditor({
   initialGallery: DbGalleryItem[];
   initialMessages: ContactMessage[];
   initialSubscribers: NewsletterSubscriber[];
+  onOpenClassicTab?: (tab: "navigation" | "home" | "about" | "events" | "faculty" | "team" | "awards" | "gallery" | "contact" | "branding") => void;
 }) {
+  void onOpenClassicTab;
   const router = useRouter();
   const [activePage, setActivePage] = useState<MirrorPageId>("home");
   const [events, setEvents] = useState<DbEvent[]>(initialEvents);
