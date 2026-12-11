@@ -279,6 +279,191 @@ img, svg, video, canvas {
   animation: hero-zoom-out 6s ease-out forwards;
 }
 
+/* ── nsuyes.org-style Expanding Executive Board Accordion ── */
+.nsu-executive-stage {
+  --nsu-card-width: 150px;
+  --nsu-card-active-width: 300px;
+  --nsu-card-shrunk-width: 135px;
+  --nsu-card-height: 450px;
+  --nsu-card-ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  overflow: hidden;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 50% 54%, rgba(9, 82, 158, 0.34) 0%, rgba(7, 20, 43, 0) 50%),
+    linear-gradient(180deg, #07142b 0%, #030916 100%);
+}
+
+.nsu-executive-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 48% 58%, rgba(33, 140, 237, 0.16), transparent 44%);
+}
+
+.nsu-executive-grid {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 1080px;
+  min-height: var(--nsu-card-height);
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.nsu-member-card {
+  position: relative;
+  display: block;
+  flex: 0 0 var(--nsu-card-width);
+  width: var(--nsu-card-width);
+  min-width: 0;
+  height: var(--nsu-card-height);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  outline: 0;
+  background: #0d1d3a;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+  opacity: 1;
+  transform: scale(1);
+  transform-origin: center;
+  transition:
+    width 0.6s var(--nsu-card-ease),
+    flex-basis 0.6s var(--nsu-card-ease),
+    transform 0.6s var(--nsu-card-ease),
+    opacity 0.6s var(--nsu-card-ease),
+    box-shadow 0.6s var(--nsu-card-ease);
+  will-change: width, flex-basis, transform, opacity;
+}
+
+.nsu-executive-grid:hover .nsu-member-card,
+.nsu-executive-grid.has-active .nsu-member-card {
+  flex-basis: var(--nsu-card-shrunk-width);
+  width: var(--nsu-card-shrunk-width);
+  opacity: 0.72;
+  transform: scale(0.95);
+}
+
+.nsu-executive-grid .nsu-member-card:hover,
+.nsu-executive-grid .nsu-member-card:focus-visible,
+.nsu-executive-grid .nsu-member-card.is-active {
+  z-index: 10;
+  flex-basis: var(--nsu-card-active-width);
+  width: var(--nsu-card-active-width);
+  opacity: 1;
+  transform: scale(1.02);
+  box-shadow: 0 18px 58px rgba(0, 0, 0, 0.52);
+  border-color: rgba(110, 193, 228, 0.35);
+}
+
+.nsu-member-card .nsu-member-img {
+  transition: transform 0.6s var(--nsu-card-ease);
+}
+
+.nsu-member-card:hover .nsu-member-img,
+.nsu-member-card:focus-visible .nsu-member-img,
+.nsu-member-card.is-active .nsu-member-img {
+  transform: scale(1.05);
+}
+
+.nsu-member-overlay {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  min-height: 140px;
+  padding: 58px 18px 16px;
+  background: linear-gradient(
+    180deg,
+    rgba(3, 9, 22, 0) 0%,
+    rgba(3, 9, 22, 0.55) 35%,
+    rgba(3, 9, 22, 0.96) 100%
+  );
+  opacity: 0;
+  transform: translateY(100%);
+  transition: transform 0.6s var(--nsu-card-ease), opacity 0.6s var(--nsu-card-ease);
+}
+
+.nsu-member-card:hover .nsu-member-overlay,
+.nsu-member-card:focus-visible .nsu-member-overlay,
+.nsu-member-card.is-active .nsu-member-overlay {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.nsu-member-name,
+.nsu-member-role,
+.nsu-member-desc {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.nsu-member-name {
+  transition: transform 0.48s var(--nsu-card-ease) 0.2s, opacity 0.48s var(--nsu-card-ease) 0.2s;
+}
+
+.nsu-member-role {
+  transition: transform 0.48s var(--nsu-card-ease) 0.28s, opacity 0.48s var(--nsu-card-ease) 0.28s;
+}
+
+.nsu-member-desc {
+  transition: transform 0.48s var(--nsu-card-ease) 0.36s, opacity 0.48s var(--nsu-card-ease) 0.36s;
+}
+
+.nsu-member-card:hover .nsu-member-name,
+.nsu-member-card:hover .nsu-member-role,
+.nsu-member-card:hover .nsu-member-desc,
+.nsu-member-card:focus-visible .nsu-member-name,
+.nsu-member-card:focus-visible .nsu-member-role,
+.nsu-member-card:focus-visible .nsu-member-desc,
+.nsu-member-card.is-active .nsu-member-name,
+.nsu-member-card.is-active .nsu-member-role,
+.nsu-member-card.is-active .nsu-member-desc {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 900px) {
+  .nsu-executive-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    min-height: auto;
+  }
+
+  .nsu-member-card,
+  .nsu-executive-grid:hover .nsu-member-card,
+  .nsu-executive-grid.has-active .nsu-member-card,
+  .nsu-executive-grid .nsu-member-card:hover,
+  .nsu-executive-grid .nsu-member-card.is-active {
+    width: 100%;
+    flex-basis: auto;
+    height: 320px;
+    opacity: 1;
+    transform: none;
+  }
+
+  .nsu-member-overlay,
+  .nsu-member-name,
+  .nsu-member-role,
+  .nsu-member-desc {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ────────────────────────────────────────────
    ADMIN LIGHT THEME (matches NSU MUN frontend)
    ──────────────────────────────────────────── */
@@ -351,6 +536,7 @@ img, svg, video, canvas {
 .admin-light-theme .mirror-canvas [class*="bg-[#111827]"].text-white,
 .admin-light-theme .mirror-canvas [class*="bg-[#09529E]"].text-white,
 .admin-light-theme .mirror-canvas .liquid-glass-dark.text-white,
+.admin-light-theme .mirror-canvas .nsu-executive-stage .text-white,
 .admin-light-theme .mirror-canvas footer.text-white {
   color: #FFFFFF !important;
 }
@@ -359,6 +545,8 @@ img, svg, video, canvas {
 .admin-light-theme .mirror-canvas [class*="bg-[#111827]"] .text-white\/85,
 .admin-light-theme .mirror-canvas [class*="bg-[#09529E]"] .text-white\/85,
 .admin-light-theme .mirror-canvas .liquid-glass-dark .text-white\/85,
+.admin-light-theme .mirror-canvas .nsu-executive-stage .text-white\/75,
+.admin-light-theme .mirror-canvas .nsu-executive-stage .text-white\/65,
 .admin-light-theme .mirror-canvas [class*="bg-[#001433]"] .text-white\/80,
 .admin-light-theme .mirror-canvas [class*="bg-[#111827]"] .text-white\/80,
 .admin-light-theme .mirror-canvas [class*="bg-[#001433]"] .text-white\/75,

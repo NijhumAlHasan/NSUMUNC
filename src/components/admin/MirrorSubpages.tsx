@@ -380,55 +380,70 @@ export default function MirrorSubpages({
             </h1>
           </section>
 
-          <section className="p-6 sm:p-10 bg-[#F7F8FA]">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {team.map((m) => (
-                <div key={m.id} className="bg-white border border-slate-200 rounded-xl overflow-hidden flex flex-col justify-between">
-                  <div>
-                    <div className="relative aspect-square bg-slate-100">
-                      {m.image ? (
-                        <Image src={m.image} alt={m.name} fill className="object-cover object-top" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-[#001433]">
-                          {m.initial || m.name.charAt(0)}
-                        </div>
+          <section className="nsu-executive-stage py-12 px-6">
+            <div className="relative z-10 max-w-6xl mx-auto">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+                {team.map((m) => (
+                  <div
+                    key={m.id}
+                    className="relative h-[360px] rounded-xl overflow-hidden border border-white/10 bg-[#0d1d3a] shadow-lg group"
+                  >
+                    {m.image ? (
+                      <Image
+                        src={m.image}
+                        alt={m.name}
+                        fill
+                        className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-b from-[#0F2752] to-[#07142B] text-3xl font-extrabold text-white/85">
+                        {m.initial || m.name.charAt(0)}
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#030916]/95 via-[#030916]/30 to-transparent" />
+
+                    <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 z-10">
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#09529E]/90 text-white backdrop-blur-sm">
+                        {m.body_type === "sub_eb" ? `Sub-EB` : "EB"}
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTeamDraft(m);
+                            setModal("team");
+                          }}
+                          className="px-2.5 py-1 rounded bg-[#09529E] text-white text-[11px] font-bold cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await fetch(`/api/admin/team/${m.id}`, { method: "DELETE" });
+                            setTeam(team.filter((x) => x.id !== m.id));
+                            notify("Member deleted.");
+                            router.refresh();
+                          }}
+                          className="px-2 py-1 rounded bg-red-600 text-white text-[11px] font-bold cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="absolute inset-x-0 bottom-0 p-4 text-center z-10">
+                      <div className="text-base font-bold text-white leading-tight">{m.name}</div>
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6EC1E4] mt-1">
+                        {m.role}
+                      </div>
+                      {m.wing && (
+                        <div className="text-[10px] text-white/65 mt-0.5 truncate">{m.wing}</div>
                       )}
                     </div>
-                    <div className="p-5">
-                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-[#09529E]/10 text-[#09529E]">
-                        {m.body_type === "sub_eb" ? `Sub-EB · ${m.wing || "Wing"}` : "Executive Board"}
-                      </span>
-                      <div className="text-xs font-bold uppercase text-[#09529E] mt-2">{m.role}</div>
-                      <div className="text-lg font-bold text-[#001433]">{m.name}</div>
-                      {m.description && <p className="text-xs text-[#54595F] mt-1">{m.description}</p>}
-                    </div>
                   </div>
-                  <div className="px-5 pb-4 flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setTeamDraft(m);
-                        setModal("team");
-                      }}
-                      className="px-3.5 py-1.5 rounded bg-[#09529E] text-white text-xs font-bold cursor-pointer"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        await fetch(`/api/admin/team/${m.id}`, { method: "DELETE" });
-                        setTeam(team.filter((x) => x.id !== m.id));
-                        notify("Member deleted.");
-                        router.refresh();
-                      }}
-                      className="text-xs font-bold text-red-600 cursor-pointer"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </section>
         </div>
