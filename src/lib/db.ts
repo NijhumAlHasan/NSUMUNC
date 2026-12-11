@@ -78,7 +78,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   club_logo_image: "",
   nsu_logo_image: "/nsu-monogram.svg",
   nsu_logo_show: "true",
-  preview_mode_active: "true",
+  preview_mode_active: "false",
   preview_invite_token: "nsu-" + Math.random().toString(36).substring(2, 10),
   preview_claimed_device: "",
   nav_cta_label: "Join Us",
