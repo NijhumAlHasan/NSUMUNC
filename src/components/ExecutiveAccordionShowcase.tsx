@@ -30,7 +30,9 @@ export default function ExecutiveAccordionShowcase({
   footerLink?: { label: string; href: string };
   embedded?: boolean;
 }) {
-  const [activeId, setActiveId] = useState<number | null>(null);
+  const presidentId =
+    members.find((m) => /\bpresident\b/i.test(m.role) && !/\bvice\b/i.test(m.role))?.id ?? null;
+  const [activeId, setActiveId] = useState<number | null>(presidentId);
   const [selectedWing, setSelectedWing] = useState<string>("All");
 
   const wingNames = groupByWing
@@ -72,7 +74,7 @@ export default function ExecutiveAccordionShowcase({
                 type="button"
                 onClick={() => {
                   setSelectedWing(w);
-                  setActiveId(null);
+                  setActiveId(presidentId);
                 }}
                 className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                   selectedWing === w
@@ -115,11 +117,11 @@ export default function ExecutiveAccordionShowcase({
                         tabIndex={0}
                         role="button"
                         aria-label={`${m.name} — ${m.role}`}
-                        onClick={() => setActiveId(isActive ? null : m.id)}
+                        onClick={() => setActiveId(isActive ? presidentId : m.id)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" || e.key === " ") {
                             e.preventDefault();
-                            setActiveId(isActive ? null : m.id);
+                            setActiveId(isActive ? presidentId : m.id);
                           }
                         }}
                         className={`nsu-member-card ${isActive ? "is-active" : ""}`}
