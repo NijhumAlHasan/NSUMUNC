@@ -36,6 +36,7 @@ export type MirrorPageId =
   | "team"
   | "faculty"
   | "legacy"
+  | "awards"
   | "gallery"
   | "mdps"
   | "registration"
@@ -117,6 +118,7 @@ export default function MirrorSubpages({
   const [achDraft, setAchDraft] = useState<Partial<DbAchievement>>({});
 
   // Past Boards (Legacy) state
+  const [teamFilter, setTeamFilter] = useState<"all" | "executive" | "sub_eb">("all");
   const pastBoards = safeJson<{ tenure: string; summary: string; members: string[] }[]>(
     settings.past_boards_json,
     []
@@ -403,8 +405,44 @@ export default function MirrorSubpages({
 
           <section className="nsu-executive-stage py-12 px-6">
             <div className="relative z-10 max-w-6xl mx-auto">
+              <div className="flex flex-wrap items-center justify-center gap-2 mb-8">
+                {(
+                  [
+                    { id: "all", label: `All (${team.length})` },
+                    {
+                      id: "executive",
+                      label: `Executive Board (${team.filter((m) => m.body_type !== "sub_eb").length})`,
+                    },
+                    {
+                      id: "sub_eb",
+                      label: `Sub-Executive Board (${team.filter((m) => m.body_type === "sub_eb").length})`,
+                    },
+                  ] as const
+                ).map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setTeamFilter(f.id)}
+                    className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                      teamFilter === f.id
+                        ? "bg-[#218CED] text-white shadow-md"
+                        : "bg-white/10 text-white/80 hover:bg-white/20 hover:text-white"
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-                {team.map((m) => (
+                {team
+                  .filter((m) =>
+                    teamFilter === "all"
+                      ? true
+                      : teamFilter === "sub_eb"
+                        ? m.body_type === "sub_eb"
+                        : m.body_type !== "sub_eb"
+                  )
+                  .map((m) => (
                   <div
                     key={m.id}
                     className="relative h-[360px] rounded-xl overflow-hidden border border-white/10 bg-[#0d1d3a] shadow-lg group"
@@ -552,26 +590,17 @@ export default function MirrorSubpages({
               >
                 Edit Past Boards
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAchDraft({ conference: "", name: "", award: "", image: "/emun-team.jpg" });
-                  setModal("achievement");
-                }}
-                className="px-3.5 py-1.5 rounded-md bg-white text-[#001433] text-xs font-bold cursor-pointer"
-              >
-                + Add Award
-              </button>
             </div>
             <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#6EC1E4] block mb-2">
-              {settings.legacy_header_tag || "HALL OF FAME"}
+              {settings.legacy_header_tag || "GOVERNING PANEL"}
             </span>
             <h1 className="text-4xl font-extrabold">
-              {settings.legacy_header_title || "Hall Of Fame &"} {settings.legacy_header_accent || "Past Boards"}
+              {settings.legacy_header_title || "Past Boards ("}{" "}
+              {settings.legacy_header_accent || "Legacy)"}
             </h1>
           </section>
 
-          <section className="p-6 sm:p-10 bg-white border-b border-slate-200">
+          <section className="p-6 sm:p-10 bg-white">
             <h2 className="text-xl font-extrabold text-[#001433] mb-4">Past Executive Boards (Legacy)</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {pastBoards.map((b, i) => (
@@ -587,7 +616,7 @@ export default function MirrorSubpages({
                       onClick={async () => {
                         const next = pastBoards.filter((_, idx) => idx !== i);
                         setBoardsDraft(next);
-                        await onSaveSubset({ legacy_past_boards_json: JSON.stringify(next) }, "Past board deleted.");
+                        await onSaveSubset({ past_boards_json: JSON.stringify(next) }, "Past board deleted.");
                       }}
                       className="px-2.5 py-1 rounded bg-red-600 text-white text-[11px] font-bold cursor-pointer"
                     >
@@ -597,6 +626,32 @@ export default function MirrorSubpages({
                 </div>
               ))}
             </div>
+          </section>
+        </div>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════════
+          5B. AWARDS & DELEGATIONS MIRROR (/awards)
+         ══════════════════════════════════════════════════════════════ */}
+      {activePage === "awards" && (
+        <div>
+          <section className="relative bg-[#001433] text-white py-16 px-6 text-center">
+            <div className="absolute top-4 right-4 flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setAchDraft({ conference: "", name: "", award: "", image: "/emun-team.jpg" });
+                  setModal("achievement");
+                }}
+                className="px-3.5 py-1.5 rounded-md bg-white text-[#001433] text-xs font-bold cursor-pointer"
+              >
+                + Add Award
+              </button>
+            </div>
+            <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#6EC1E4] block mb-2">
+              HALL OF FAME
+            </span>
+            <h1 className="text-4xl font-extrabold">Awards &amp; Delegations</h1>
           </section>
 
           <section className="p-6 sm:p-10 bg-[#F7F8FA]">

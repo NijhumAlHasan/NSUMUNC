@@ -50,7 +50,8 @@ type ModalKind =
   | "affiliates"
   | "updatesMeta"
   | "footer"
-  | "announcement";
+  | "announcement"
+  | "password";
 
 export default function MirrorAdminEditor({
   settings,
@@ -64,7 +65,6 @@ export default function MirrorAdminEditor({
   initialGallery,
   initialMessages,
   initialSubscribers,
-  onOpenClassicTab,
 }: {
   settings: Record<string, string>;
   onSaveSubset: (updates: Record<string, string>, msg?: string) => Promise<void>;
@@ -77,7 +77,6 @@ export default function MirrorAdminEditor({
   initialGallery: DbGalleryItem[];
   initialMessages: ContactMessage[];
   initialSubscribers: NewsletterSubscriber[];
-  onOpenClassicTab: (tab: "navigation" | "home" | "about" | "events" | "faculty" | "team" | "gallery" | "contact" | "branding") => void;
 }) {
   const router = useRouter();
   const [activePage, setActivePage] = useState<MirrorPageId>("home");
@@ -189,6 +188,7 @@ export default function MirrorAdminEditor({
     title: string;
     body: string;
   }>({ category: "announcement", title: "", body: "" });
+  const [pwDraft, setPwDraft] = useState({ next: "", confirm: "" });
 
   async function uploadAsset(file: File): Promise<string | null> {
     setBusy(true);
@@ -298,10 +298,13 @@ export default function MirrorAdminEditor({
             </div>
             <button
               type="button"
-              onClick={() => onOpenClassicTab("branding")}
+              onClick={() => {
+                setPwDraft({ next: "", confirm: "" });
+                setModal("password");
+              }}
               className="px-3 py-1 rounded text-xs font-semibold text-[#09529E] border border-[#09529E]/30 hover:bg-[#09529E]/5 cursor-pointer"
             >
-              Theme &amp; Password Settings
+              🔐 Admin Password
             </button>
           </div>
         </div>
@@ -313,7 +316,8 @@ export default function MirrorAdminEditor({
               { id: "events", label: `Events (${events.length})` },
               { id: "team", label: `Team & EB (${team.length})` },
               { id: "faculty", label: "Faculty Advisor" },
-              { id: "legacy", label: `Hall of Fame (${achievements.length})` },
+              { id: "legacy", label: "Past Boards" },
+              { id: "awards", label: `Awards (${achievements.length})` },
               { id: "gallery", label: `Gallery (${gallery.length})` },
               { id: "mdps", label: "MDPs" },
               { id: "registration", label: "Registration" },
@@ -397,7 +401,7 @@ export default function MirrorAdminEditor({
                     activities: "events",
                     "governing-panel": "team",
                     "faculty-advisor": "faculty",
-                    "hall-of-fame": "legacy",
+                    "hall-of-fame": "awards",
                     newsletter: "newsletter",
                     contact: "contact",
                   };
@@ -2066,6 +2070,54 @@ export default function MirrorAdminEditor({
                   className="px-6 py-2.5 rounded-md bg-[#09529E] text-white text-sm font-bold cursor-pointer"
                 >
                   Save Update
+                </button>
+              </div>
+            )}
+
+            {modal === "password" && (
+              <div className="space-y-4">
+                <p className="text-xs text-[#54595F]">
+                  Update the password used to log in at <code>/admin/login</code>.
+                </p>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className={LABEL_CLS}>New Password</label>
+                    <input
+                      type="password"
+                      className={INPUT_CLS}
+                      value={pwDraft.next}
+                      onChange={(e) => setPwDraft({ ...pwDraft, next: e.target.value })}
+                      placeholder="At least 4 characters"
+                    />
+                  </div>
+                  <div>
+                    <label className={LABEL_CLS}>Confirm Password</label>
+                    <input
+                      type="password"
+                      className={INPUT_CLS}
+                      value={pwDraft.confirm}
+                      onChange={(e) => setPwDraft({ ...pwDraft, confirm: e.target.value })}
+                      placeholder="Repeat new password"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={busy || !pwDraft.next.trim()}
+                  onClick={async () => {
+                    if (pwDraft.next.trim().length < 4) {
+                      return notify("Password must be at least 4 characters.", "err");
+                    }
+                    if (pwDraft.next !== pwDraft.confirm) {
+                      return notify("Passwords do not match.", "err");
+                    }
+                    await onSaveSubset({ admin_password: pwDraft.next.trim() }, "Admin password updated.");
+                    setPwDraft({ next: "", confirm: "" });
+                    setModal(null);
+                  }}
+                  className="px-6 py-2.5 rounded-md bg-[#09529E] text-white text-sm font-bold cursor-pointer"
+                >
+                  Update Admin Password
                 </button>
               </div>
             )}
