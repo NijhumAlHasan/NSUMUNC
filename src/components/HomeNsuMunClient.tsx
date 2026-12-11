@@ -10,6 +10,7 @@ export type HomeAboutData = {
   heading: string;
   paragraphs: string[];
   image: string;
+  logo_size?: number;
   socials: { name: string; href: string }[];
 };
 
@@ -67,6 +68,7 @@ export default function HomeNsuMunClient({
     ...NSUMUN_DATA.about,
     image: "/recruitment14-orientation.jpg",
   });
+  const aboutLogoSize = Math.min(360, Math.max(100, Number(about.logo_size ?? 220) || 220));
   const recentEvents = safeJson<HomeRecentEvent[]>(
     settings.home_recent_events_json,
     NSUMUN_DATA.recentEvents
@@ -242,25 +244,25 @@ export default function HomeNsuMunClient({
 
       {/* 2. ABOUT US */}
       {settings.home_show_about !== "false" && (
-      <section className="py-20 bg-white border-b border-slate-200" id="about">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <section className="nsu-executive-stage py-20 border-b border-white/10" id="about">
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7">
-              <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#09529E] mb-2">
+              <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#6EC1E4] mb-2">
                 {about.label}
               </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#001433] mb-6">
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-6">
                 {about.heading}
               </h2>
 
-              <div className="space-y-4 text-sm sm:text-base text-[#54595F] leading-relaxed max-w-[65ch] mb-8">
+              <div className="space-y-4 text-sm sm:text-base text-white/80 leading-relaxed max-w-[65ch] mb-8">
                 {about.paragraphs.map((para, idx) => (
                   <p key={idx}>{para}</p>
                 ))}
               </div>
 
               <div className="flex flex-wrap items-center gap-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#001433]">
+                <span className="text-xs font-bold uppercase tracking-wider text-white/90">
                   Follow Us:
                 </span>
                 <div className="flex items-center gap-3">
@@ -270,7 +272,7 @@ export default function HomeNsuMunClient({
                       href={soc.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3.5 py-1.5 rounded-md border border-slate-200 text-xs font-semibold text-[#001433] hover:border-[#09529E] hover:bg-[#09529E] hover:text-white transition-colors"
+                      className="px-3.5 py-1.5 rounded-md border border-white/20 bg-white/5 text-xs font-semibold text-white hover:border-[#218CED] hover:bg-[#218CED] transition-colors"
                     >
                       {soc.name}
                     </a>
@@ -279,14 +281,17 @@ export default function HomeNsuMunClient({
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="bg-white border border-slate-200 p-2 rounded-2xl shadow-sm">
-                <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden">
+            <div className="lg:col-span-5 flex items-center justify-center">
+              <div className="relative flex items-center justify-center rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-8 shadow-2xl">
+                <div
+                  className="relative max-w-full"
+                  style={{ width: `${aboutLogoSize}px`, height: `${aboutLogoSize}px` }}
+                >
                   <Image
-                    src={about.image || "/recruitment14-orientation.jpg"}
-                    alt="NSUMUN campus orientation"
+                    src={clubLogo}
+                    alt="NSUMUNC Club Logo"
                     fill
-                    className="object-cover"
+                    className="object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.45)]"
                   />
                 </div>
               </div>

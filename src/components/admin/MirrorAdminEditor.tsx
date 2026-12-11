@@ -119,6 +119,7 @@ export default function MirrorAdminEditor({
     ...NSUMUN_DATA.about,
     image: "/recruitment14-orientation.jpg",
   });
+  const aboutLogoSize = Math.min(360, Math.max(100, Number(about.logo_size ?? 220) || 220));
   const recentEvents = safeJson<HomeRecentEvent[]>(
     settings.home_recent_events_json,
     NSUMUN_DATA.recentEvents
@@ -155,6 +156,7 @@ export default function MirrorAdminEditor({
   });
   const [buttonsDraft, setButtonsDraft] = useState<HeroBtn[]>(heroButtons);
   const [aboutDraft, setAboutDraft] = useState<HomeAboutData>(about);
+  const [aboutLogoDraft, setAboutLogoDraft] = useState(clubLogo);
   const [eventsDraft, setEventsDraft] = useState<HomeRecentEvent[]>(recentEvents);
   const [eventsMeta, setEventsMeta] = useState({
     kicker: settings.home_events_kicker || "EVENTS",
@@ -576,12 +578,12 @@ export default function MirrorAdminEditor({
         </section>
 
         {/* 3. ABOUT US MIRROR */}
-        <section className={`py-16 bg-white border-b border-slate-200 px-6 sm:px-10 ${settings.home_show_about === "false" ? "opacity-55" : ""}`}>
-          <div className="max-w-6xl mx-auto">
+        <section className={`nsu-executive-stage py-16 border-b border-white/10 px-6 sm:px-10 ${settings.home_show_about === "false" ? "opacity-55" : ""}`}>
+          <div className="relative z-10 max-w-6xl mx-auto">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#09529E]">
+                  <span className="block text-xs font-bold uppercase tracking-[0.16em] text-[#6EC1E4]">
                     {about.label}
                   </span>
                   {settings.home_show_about === "false" && (
@@ -590,7 +592,7 @@ export default function MirrorAdminEditor({
                     </span>
                   )}
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-[#001433]">
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
                   {about.heading}
                 </h2>
               </div>
@@ -603,7 +605,7 @@ export default function MirrorAdminEditor({
                       settings.home_show_about === "false" ? "About section shown on live site." : "About section hidden from live site."
                     )
                   }
-                  className="px-3.5 py-2 rounded-md border border-slate-300 text-[#001433] text-xs font-bold hover:border-[#09529E] cursor-pointer"
+                  className="px-3.5 py-2 rounded-md border border-white/25 bg-white/10 text-white text-xs font-bold hover:border-white cursor-pointer"
                 >
                   {settings.home_show_about === "false" ? "Show Section" : "Hide Section"}
                 </button>
@@ -611,17 +613,18 @@ export default function MirrorAdminEditor({
                   type="button"
                   onClick={() => {
                     setAboutDraft(about);
+                    setAboutLogoDraft(clubLogo);
                     setModal("about");
                   }}
-                  className="px-4 py-2 rounded-md bg-[#09529E] text-white text-xs font-bold hover:bg-[#001433] cursor-pointer"
+                  className="px-4 py-2 rounded-md bg-[#218CED] text-white text-xs font-bold hover:bg-[#09529E] cursor-pointer"
                 >
                   Edit About Us
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-              <div className="lg:col-span-7 space-y-3 text-sm text-[#54595F] leading-relaxed">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <div className="lg:col-span-7 space-y-3 text-sm text-white/80 leading-relaxed">
                 {about.paragraphs.map((p, i) => (
                   <p key={i}>{p}</p>
                 ))}
@@ -629,21 +632,26 @@ export default function MirrorAdminEditor({
                   {about.socials.map((s, i) => (
                     <span
                       key={i}
-                      className="px-3 py-1 rounded border border-slate-200 text-xs font-semibold text-[#001433]"
+                      className="px-3 py-1 rounded border border-white/20 bg-white/5 text-xs font-semibold text-white"
                     >
                       {s.name}
                     </span>
                   ))}
                 </div>
               </div>
-              <div className="lg:col-span-5">
-                <div className="relative aspect-[4/3] rounded-xl overflow-hidden border border-slate-200">
-                  <Image
-                    src={about.image || "/recruitment14-orientation.jpg"}
-                    alt="About image"
-                    fill
-                    className="object-cover"
-                  />
+              <div className="lg:col-span-5 flex items-center justify-center">
+                <div className="relative flex items-center justify-center rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-6 shadow-xl">
+                  <div
+                    className="relative max-w-full"
+                    style={{ width: `${aboutLogoSize}px`, height: `${aboutLogoSize}px` }}
+                  >
+                    <Image
+                      src={clubLogo}
+                      alt="NSUMUNC Club Logo"
+                      fill
+                      className="object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.45)]"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -1508,7 +1516,39 @@ export default function MirrorAdminEditor({
                   </div>
                 ))}
                 <div>
-                  <label className={LABEL_CLS}>Side Photo</label>
+                  <label className={LABEL_CLS}>
+                    Club Logo Size: {Math.min(360, Math.max(100, Number(aboutDraft.logo_size ?? 220) || 220))}px
+                  </label>
+                  <input
+                    type="range"
+                    min={100}
+                    max={360}
+                    step={4}
+                    value={Math.min(360, Math.max(100, Number(aboutDraft.logo_size ?? 220) || 220))}
+                    onChange={(e) =>
+                      setAboutDraft({ ...aboutDraft, logo_size: Number(e.target.value) })
+                    }
+                    className="w-full accent-[#09529E]"
+                  />
+                  <div className="mt-3 p-4 rounded-xl bg-[#07142b] flex items-center justify-center">
+                    <div
+                      className="relative max-w-full"
+                      style={{
+                        width: `${Math.min(200, Math.max(80, Math.round((aboutDraft.logo_size ?? 220) * 0.6)))}px`,
+                        height: `${Math.min(200, Math.max(80, Math.round((aboutDraft.logo_size ?? 220) * 0.6)))}px`,
+                      }}
+                    >
+                      <Image
+                        src={aboutLogoDraft || clubLogo}
+                        alt="Club Logo Preview"
+                        fill
+                        className="object-contain"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <label className={LABEL_CLS}>Replace Club Logo (Optional)</label>
                   <input
                     type="file"
                     accept="image/*"
@@ -1516,7 +1556,7 @@ export default function MirrorAdminEditor({
                       const f = e.target.files?.[0];
                       if (!f) return;
                       const url = await uploadAsset(f);
-                      if (url) setAboutDraft({ ...aboutDraft, image: url });
+                      if (url) setAboutLogoDraft(url);
                     }}
                     className="text-xs"
                   />
@@ -1525,7 +1565,13 @@ export default function MirrorAdminEditor({
                   type="button"
                   disabled={busy}
                   onClick={async () => {
-                    await onSaveSubset({ home_about_json: JSON.stringify(aboutDraft) }, "About Us updated.");
+                    const payload: Record<string, string> = {
+                      home_about_json: JSON.stringify(aboutDraft),
+                    };
+                    if (aboutLogoDraft && aboutLogoDraft !== clubLogo) {
+                      payload.club_logo_image = aboutLogoDraft;
+                    }
+                    await onSaveSubset(payload, "About Us updated.");
                     setModal(null);
                   }}
                   className="px-6 py-2.5 rounded-md bg-[#09529E] text-white text-sm font-bold cursor-pointer"

@@ -552,6 +552,8 @@ img, svg, video, canvas {
 .admin-light-theme .mirror-canvas [class*="bg-[#111827]"] .text-white\/85,
 .admin-light-theme .mirror-canvas [class*="bg-[#09529E]"] .text-white\/85,
 .admin-light-theme .mirror-canvas .liquid-glass-dark .text-white\/85,
+.admin-light-theme .mirror-canvas .nsu-executive-stage .text-white\/90,
+.admin-light-theme .mirror-canvas .nsu-executive-stage .text-white\/80,
 .admin-light-theme .mirror-canvas .nsu-executive-stage .text-white\/75,
 .admin-light-theme .mirror-canvas .nsu-executive-stage .text-white\/65,
 .admin-light-theme .mirror-canvas [class*="bg-[#001433]"] .text-white\/80,
