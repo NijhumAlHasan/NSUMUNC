@@ -1,12 +1,12 @@
 import { connection } from "next/server";
-import { getSiteContent } from "@/lib/db";
+import { getLiveSiteContent } from "@/lib/cloud-sync";
 import ContactFormClient from "@/components/ContactFormClient";
 
 export const instant = false;
 
 export default async function ContactPage() {
   await connection();
-  const { settings, contactSubjects } = getSiteContent();
+  const { settings, contactSubjects } = await getLiveSiteContent();
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-[#1B1C1E] pt-[70px]">

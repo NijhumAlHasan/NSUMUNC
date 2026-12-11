@@ -4,6 +4,7 @@ import fs from "fs";
 import { type NavItem, defaultNavItems } from "./nav";
 import { type FacultyAdvisorData, defaultFacultyAdvisor } from "./advisor";
 import { NSUMUN_DATA } from "./nsumun-site-data";
+import seedSnapshot from "./seed-snapshot.json";
 export { type FacultyAdvisorData, defaultFacultyAdvisor };
 import {
   clubInfo as defaultClubInfo,
@@ -423,38 +424,64 @@ function initSchema(database: Database.Database) {
   /* ── Seed only if empty ── */
   const annCount = (database.prepare("SELECT COUNT(*) as c FROM announcements").get() as { c: number }).c;
   if (annCount === 0) {
-    database.exec(`
-      INSERT INTO announcements (title, body, category) VALUES
-        ('Recruitment 14 — Shape the Resurgence', 'Congratulations to all 17 new recruits! Orientation was held at AUDI801 on 12th October at 6:00 PM. Welcome to the NSUMUNC family!', 'recruitment'),
-        ('Eastern Model United Nations 2026', 'NSU MUN Club participated in Eastern MUN 2026. Congratulations to Somayea Afrin Sadia (Outstanding Delegate - NCSA) and Jahidul Dihaz (Editor in Chief - IP)!', 'achievement'),
-        ('United Nations Day — October 24th', '"Stronger Together for a More Peaceful and Sustainable World." NSU MUN Club celebrated UN Day 2026.', 'event');
-    `);
+    const snapAnn = (seedSnapshot as { announcements?: { title: string; body: string; category: string; is_active?: number }[] }).announcements;
+    if (snapAnn && snapAnn.length > 0) {
+      const ins = database.prepare("INSERT INTO announcements (title, body, category, is_active) VALUES (?, ?, ?, ?)");
+      for (const a of snapAnn) ins.run(a.title, a.body, a.category || "general", a.is_active ?? 1);
+    } else {
+      database.exec(`
+        INSERT INTO announcements (title, body, category) VALUES
+          ('Recruitment 14 — Shape the Resurgence', 'Congratulations to all 17 new recruits! Orientation was held at AUDI801 on 12th October at 6:00 PM. Welcome to the NSUMUNC family!', 'recruitment'),
+          ('Eastern Model United Nations 2026', 'NSU MUN Club participated in Eastern MUN 2026. Congratulations to Somayea Afrin Sadia (Outstanding Delegate - NCSA) and Jahidul Dihaz (Editor in Chief - IP)!', 'achievement'),
+          ('United Nations Day — October 24th', '"Stronger Together for a More Peaceful and Sustainable World." NSU MUN Club celebrated UN Day 2026.', 'event');
+      `);
+    }
   }
 
   const evtCount = (database.prepare("SELECT COUNT(*) as c FROM events").get() as { c: number }).c;
   if (evtCount === 0) {
-    database.exec(`
-      INSERT INTO events (year, title, short_title, theme, date_label, description, image, type, status, delegates, committees, days, sort_order) VALUES
-        ('2026','Eastern Model United Nations 2026','EMUN 2026','Participation','October 2026','NSU MUN Club sent a delegation to Eastern MUN 2026. The team brought home top awards — Jahidul Dihaz (Editor in Chief - IP) and Somayea Afrin Sadia (Outstanding Delegate - NCSA).','/emun-team.jpg','delegation','completed',NULL,NULL,NULL,1),
-        ('2026','Recruitment 14 — Shape the Resurgence','Recruitment 14','Shape the Resurgence','October 2026','The 14th recruitment cycle welcomed 17 new members into the NSUMUNC family. Orientation was held at AUDI801 on October 12th at 6:00 PM.','/recruitment14-congrats.jpg','recruitment','completed',NULL,NULL,NULL,2),
-        ('2022','NSUIMUN 2022','NSUIMUN V','Global Sustenance Through Solidarity','October 13–16, 2022','The 5th edition of NSUIMUN — the largest MUN conference in Bangladesh, featuring 7 committees, 500+ delegates, and 3 socials.','/recruitment14-orientation.jpg','conference','completed','500+',7,4,3),
-        ('2019','NSUIMUN 2019','NSUIMUN IV','Diplomacy at its Best','2019','The 4th and biggest NSUIMUN — participants from across the globe, 8 committees, and a truly international experience.','/un-day.jpg','conference','completed','600+',8,4,4);
-    `);
+    const snapEvt = (seedSnapshot as { events?: Record<string, unknown>[] }).events;
+    if (snapEvt && snapEvt.length > 0) {
+      const ins = database.prepare(
+        "INSERT INTO events (year, title, short_title, theme, date_label, description, image, type, status, delegates, committees, days, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      );
+      for (const e of snapEvt) {
+        ins.run(e.year, e.title, e.short_title, e.theme, e.date_label, e.description, e.image, e.type || "conference", e.status || "completed", e.delegates ?? null, e.committees ?? null, e.days ?? null, e.sort_order ?? 0, e.is_active ?? 1);
+      }
+    } else {
+      database.exec(`
+        INSERT INTO events (year, title, short_title, theme, date_label, description, image, type, status, delegates, committees, days, sort_order) VALUES
+          ('2026','Eastern Model United Nations 2026','EMUN 2026','Participation','October 2026','NSU MUN Club sent a delegation to Eastern MUN 2026. The team brought home top awards — Jahidul Dihaz (Editor in Chief - IP) and Somayea Afrin Sadia (Outstanding Delegate - NCSA).','/emun-team.jpg','delegation','completed',NULL,NULL,NULL,1),
+          ('2026','Recruitment 14 — Shape the Resurgence','Recruitment 14','Shape the Resurgence','October 2026','The 14th recruitment cycle welcomed 17 new members into the NSUMUNC family. Orientation was held at AUDI801 on October 12th at 6:00 PM.','/recruitment14-congrats.jpg','recruitment','completed',NULL,NULL,NULL,2),
+          ('2022','NSUIMUN 2022','NSUIMUN V','Global Sustenance Through Solidarity','October 13–16, 2022','The 5th edition of NSUIMUN — the largest MUN conference in Bangladesh, featuring 7 committees, 500+ delegates, and 3 socials.','/recruitment14-orientation.jpg','conference','completed','500+',7,4,3),
+          ('2019','NSUIMUN 2019','NSUIMUN IV','Diplomacy at its Best','2019','The 4th and biggest NSUIMUN — participants from across the globe, 8 committees, and a truly international experience.','/un-day.jpg','conference','completed','600+',8,4,4);
+      `);
+    }
   }
 
   const teamCount = (database.prepare("SELECT COUNT(*) as c FROM team_members").get() as { c: number }).c;
   if (teamCount === 0) {
-    database.exec(`
-      INSERT INTO team_members (role, name, initial, description, body_type, wing, sort_order) VALUES
-        ('Secretary-General','TBA','S','Leading NSUMUNC with a vision to redefine diplomatic excellence in Bangladesh.','executive','',1),
-        ('Deputy Secretary-General','TBA','D','Supporting all administrative and academic affairs of the club.','executive','',2),
-        ('Director-General','TBA','G','Overseeing operations, logistics, and conference execution.','executive','',3),
-        ('USG — Conference Management','TBA','C','Managing all aspects of conference logistics and delegate experience.','executive','',4),
-        ('USG — Public Relations','TBA','P','Leading communications, branding, and outreach.','executive','',5),
-        ('USG — Delegate Affairs','TBA','A','Primary delegate point of contact across all conferences.','executive','',6),
-        ('USG — Logistics','TBA','L','Ensuring flawless operations across every event and social.','executive','',7),
-        ('Treasurer','TBA','T','Managing club finances, budgets, and sponsorships.','executive','',8);
-    `);
+    const snapTeam = (seedSnapshot as { team_members?: Record<string, unknown>[] }).team_members;
+    if (snapTeam && snapTeam.length > 0) {
+      const ins = database.prepare(
+        "INSERT INTO team_members (role, name, initial, description, image, body_type, wing, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+      );
+      for (const m of snapTeam) {
+        ins.run(m.role, m.name ?? "TBA", m.initial ?? "N", m.description ?? "", m.image ?? "", m.body_type ?? "executive", m.wing ?? "", m.sort_order ?? 0, m.is_active ?? 1);
+      }
+    } else {
+      database.exec(`
+        INSERT INTO team_members (role, name, initial, description, body_type, wing, sort_order) VALUES
+          ('Secretary-General','TBA','S','Leading NSUMUNC with a vision to redefine diplomatic excellence in Bangladesh.','executive','',1),
+          ('Deputy Secretary-General','TBA','D','Supporting all administrative and academic affairs of the club.','executive','',2),
+          ('Director-General','TBA','G','Overseeing operations, logistics, and conference execution.','executive','',3),
+          ('USG — Conference Management','TBA','C','Managing all aspects of conference logistics and delegate experience.','executive','',4),
+          ('USG — Public Relations','TBA','P','Leading communications, branding, and outreach.','executive','',5),
+          ('USG — Delegate Affairs','TBA','A','Primary delegate point of contact across all conferences.','executive','',6),
+          ('USG — Logistics','TBA','L','Ensuring flawless operations across every event and social.','executive','',7),
+          ('Treasurer','TBA','T','Managing club finances, budgets, and sponsorships.','executive','',8);
+      `);
+    }
   }
 
   const subEbCount = (
@@ -485,29 +512,45 @@ function initSchema(database: Database.Database) {
 
   const achCount = (database.prepare("SELECT COUNT(*) as c FROM achievements").get() as { c: number }).c;
   if (achCount === 0) {
+    const snapAch = (seedSnapshot as { achievements?: Record<string, unknown>[] }).achievements;
     const stmt = database.prepare(
-      "INSERT INTO achievements (conference, name, award, image, sort_order) VALUES (?, ?, ?, ?, ?)"
+      "INSERT INTO achievements (conference, name, award, image, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?)"
     );
-    defaultAchievements.forEach((a, i) => {
-      stmt.run(a.conference, a.name, a.award, a.image, i + 1);
-    });
+    if (snapAch && snapAch.length > 0) {
+      snapAch.forEach((a, i) => {
+        stmt.run(a.conference, a.name, a.award, a.image ?? "", a.sort_order ?? i + 1, a.is_active ?? 1);
+      });
+    } else {
+      defaultAchievements.forEach((a, i) => {
+        stmt.run(a.conference, a.name, a.award, a.image, i + 1, 1);
+      });
+    }
   }
 
   const galCount = (database.prepare("SELECT COUNT(*) as c FROM gallery_items").get() as { c: number }).c;
   if (galCount === 0) {
+    const snapGal = (seedSnapshot as { gallery_items?: Record<string, unknown>[] }).gallery_items;
     const stmt = database.prepare(
-      "INSERT INTO gallery_items (src, caption, category, year, sort_order) VALUES (?, ?, ?, ?, ?)"
+      "INSERT INTO gallery_items (src, caption, category, year, sort_order, is_active) VALUES (?, ?, ?, ?, ?, ?)"
     );
-    defaultGallery.forEach((g, i) => {
-      stmt.run(g.src, g.caption, g.category, g.year, i + 1);
-    });
+    if (snapGal && snapGal.length > 0) {
+      snapGal.forEach((g, i) => {
+        stmt.run(g.src, g.caption, g.category ?? "Conference", g.year ?? "2026", g.sort_order ?? i + 1, g.is_active ?? 1);
+      });
+    } else {
+      defaultGallery.forEach((g, i) => {
+        stmt.run(g.src, g.caption, g.category, g.year, i + 1, 1);
+      });
+    }
   }
 
   /* Ensure all default settings keys exist without overwriting user-edited ones */
   const upsertSetting = database.prepare(
     "INSERT OR IGNORE INTO site_settings (key, value) VALUES (?, ?)"
   );
-  for (const [key, val] of Object.entries(DEFAULT_SETTINGS)) {
+  const snapSettings = (seedSnapshot as { settings?: Record<string, string> }).settings || {};
+  const mergedDefaults: Record<string, string> = { ...DEFAULT_SETTINGS, ...snapSettings };
+  for (const [key, val] of Object.entries(mergedDefaults)) {
     upsertSetting.run(key, val);
   }
 }

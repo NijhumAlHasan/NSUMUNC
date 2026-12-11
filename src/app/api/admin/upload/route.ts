@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
+import { put } from "@vercel/blob";
 import fs from "fs";
 import path from "path";
 
@@ -15,19 +16,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
     }
 
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-
     const ext = path.extname(file.name).toLowerCase() || ".jpg";
     const allowed = [".jpg", ".jpeg", ".png", ".webp", ".svg", ".gif", ".avif"];
     if (!allowed.includes(ext)) {
       return NextResponse.json({ error: "Unsupported image format" }, { status: 400 });
-    }
-
-    if (process.env.VERCEL) {
-      const mime = file.type || "image/jpeg";
-      const base64Url = `data:${mime};base64,${buffer.toString("base64")}`;
-      return NextResponse.json({ url: base64Url, success: true }, { status: 201 });
     }
 
     const baseName = path
@@ -35,6 +27,24 @@ export async function POST(req: Request) {
       .replace(/[^a-zA-Z0-9_-]/g, "-")
       .slice(0, 40);
     const filename = `${Date.now()}-${baseName || "image"}${ext}`;
+
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      const blob = await put(`uploads/${filename}`, file, {
+        access: "public",
+      });
+      return NextResponse.json({ url: blob.url, success: true }, { status: 201 });
+    }
+
+    if (process.env.VERCEL) {
+      const bytes = await file.arrayBuffer();
+      const buffer = Buffer.from(bytes);
+      const mime = file.type || "image/jpeg";
+      const base64Url = `data:${mime};base64,${buffer.toString("base64")}`;
+      return NextResponse.json({ url: base64Url, success: true }, { status: 201 });
+    }
+
+    const bytes = await file.arrayBuffer();
+    const buffer = Buffer.from(bytes);
 
     const uploadsDir = path.join(process.cwd(), "public", "uploads");
     if (!fs.existsSync(uploadsDir)) {

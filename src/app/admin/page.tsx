@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/auth";
 import AdminDashboard from "@/components/admin/AdminDashboard";
 import { getDb, DEFAULT_SETTINGS } from "@/lib/db";
+import { ensureCloudSynced } from "@/lib/cloud-sync";
 
 export const instant = false;
 
@@ -9,6 +10,7 @@ export default async function AdminPage() {
   const authed = await isAdminAuthenticated();
   if (!authed) redirect("/admin/login");
 
+  await ensureCloudSynced(true);
   const db = getDb();
   const announcements = db.prepare("SELECT * FROM announcements ORDER BY created_at DESC").all();
   const events        = db.prepare("SELECT * FROM events ORDER BY sort_order ASC, id ASC").all();

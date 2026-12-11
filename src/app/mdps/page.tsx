@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { getSiteContent } from "@/lib/db";
+import { getLiveSiteContent } from "@/lib/cloud-sync";
 
 export const instant = false;
 
@@ -35,7 +35,7 @@ const DEFAULT_MODULES: MdpModule[] = [
 
 export default async function MdpsPage() {
   await connection();
-  const { settings } = getSiteContent();
+  const { settings } = await getLiveSiteContent();
 
   let modules: MdpModule[] = DEFAULT_MODULES;
   try {

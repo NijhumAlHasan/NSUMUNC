@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { syncDbToCloud } from "@/lib/cloud-sync";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
@@ -48,6 +49,7 @@ export async function POST(req: Request) {
       }
     });
     tx(Object.entries(updates));
+    await syncDbToCloud();
     revalidatePath("/", "layout");
     return NextResponse.json({ success: true });
   } catch (err) {

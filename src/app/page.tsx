@@ -1,12 +1,12 @@
 import { connection } from "next/server";
-import { getSiteContent } from "@/lib/db";
+import { getLiveSiteContent } from "@/lib/cloud-sync";
 import HomeNsuMunClient from "@/components/HomeNsuMunClient";
 
 export const instant = false;
 
 export default async function Home() {
   await connection();
-  const { settings, team, announcements } = getSiteContent();
+  const { settings, team, announcements } = await getLiveSiteContent();
 
   let heroButtons: { label: string; href: string }[] = [];
   try {

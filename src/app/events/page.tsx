@@ -1,12 +1,12 @@
 import { connection } from "next/server";
-import { getSiteContent } from "@/lib/db";
+import { getLiveSiteContent } from "@/lib/cloud-sync";
 import EventsClientView from "@/components/EventsClientView";
 
 export const instant = false;
 
 export default async function EventsPage() {
   await connection();
-  const { events, settings } = getSiteContent();
+  const { events, settings } = await getLiveSiteContent();
 
   return (
     <EventsClientView

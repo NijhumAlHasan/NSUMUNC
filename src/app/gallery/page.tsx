@@ -1,12 +1,12 @@
 import { connection } from "next/server";
-import { getSiteContent } from "@/lib/db";
+import { getLiveSiteContent } from "@/lib/cloud-sync";
 import GalleryClientView from "@/components/GalleryClientView";
 
 export const instant = false;
 
 export default async function GalleryPage() {
   await connection();
-  const { gallery, settings } = getSiteContent();
+  const { gallery, settings } = await getLiveSiteContent();
 
   return (
     <GalleryClientView

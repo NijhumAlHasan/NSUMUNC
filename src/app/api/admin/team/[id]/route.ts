@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { syncDbToCloud } from "@/lib/cloud-sync";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
@@ -40,6 +41,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
     db.prepare(
       "UPDATE team_members SET role=?, name=?, initial=?, description=?, image=?, body_type=?, wing=?, sort_order=?, is_active=?, updated_at=CURRENT_TIMESTAMP WHERE id=?"
     ).run(role, name, initial, description, image, bodyType, wing, sortOrder, isActive, id);
+    await syncDbToCloud();
     revalidatePath("/", "layout");
     return NextResponse.json({ success: true });
   } catch (err) {
@@ -54,6 +56,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   try {
     const { id } = await params;
     getDb().prepare("DELETE FROM team_members WHERE id=?").run(id);
+    await syncDbToCloud();
     revalidatePath("/", "layout");
     return NextResponse.json({ success: true });
   } catch (err) {

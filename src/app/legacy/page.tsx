@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
-import { getSiteContent } from "@/lib/db";
+import { getLiveSiteContent } from "@/lib/cloud-sync";
 
 export const instant = false;
 
@@ -26,7 +26,7 @@ const DEFAULT_PAST_BOARDS: PastBoard[] = [
 
 export default async function LegacyPage() {
   await connection();
-  const { achievements, settings } = getSiteContent();
+  const { achievements, settings } = await getLiveSiteContent();
 
   let pastBoards: PastBoard[] = DEFAULT_PAST_BOARDS;
   try {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { syncDbToCloud } from "@/lib/cloud-sync";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
@@ -35,6 +36,7 @@ export async function POST(req: Request) {
     const r = db
       .prepare("INSERT INTO achievements (conference, name, award, image, sort_order) VALUES (?, ?, ?, ?, ?)")
       .run(conference.trim(), name.trim(), award.trim(), image?.trim() || "/emun-team.jpg", maxOrder + 1);
+    await syncDbToCloud();
     revalidatePath("/", "layout");
     return NextResponse.json({ id: r.lastInsertRowid, success: true }, { status: 201 });
   } catch (err) {

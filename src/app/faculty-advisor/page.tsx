@@ -1,12 +1,12 @@
 import Image from "next/image";
 import { connection } from "next/server";
-import { getSiteContent } from "@/lib/db";
+import { getLiveSiteContent } from "@/lib/cloud-sync";
 
 export const instant = false;
 
 export default async function FacultyAdvisorPage() {
   await connection();
-  const { facultyAdvisor, settings } = getSiteContent();
+  const { facultyAdvisor, settings } = await getLiveSiteContent();
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-[#1B1C1E] pt-[70px]">

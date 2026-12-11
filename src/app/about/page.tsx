@@ -1,13 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { connection } from "next/server";
-import { getSiteContent } from "@/lib/db";
+import { getLiveSiteContent } from "@/lib/cloud-sync";
 
 export const instant = false;
 
 export default async function AboutPage() {
   await connection();
-  const { settings, values, founder } = getSiteContent();
+  const { settings, values, founder } = await getLiveSiteContent();
 
   return (
     <div className="min-h-screen bg-white text-[#1B1C1E] pt-[70px]">

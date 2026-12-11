@@ -1,13 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
-import { getSiteContent, type TeamMember } from "@/lib/db";
+import { type TeamMember } from "@/lib/db";
+import { getLiveSiteContent } from "@/lib/cloud-sync";
 
 export const instant = false;
 
 export default async function SubExecutiveBodyPage() {
   await connection();
-  const { team } = getSiteContent();
+  const { team } = await getLiveSiteContent();
   const subMembers = team.filter((m) => m.body_type === "sub_eb");
 
   const wings = new Map<string, TeamMember[]>();

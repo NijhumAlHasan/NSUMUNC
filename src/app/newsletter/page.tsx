@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { getSiteContent } from "@/lib/db";
+import { getLiveSiteContent } from "@/lib/cloud-sync";
 
 export const instant = false;
 
 export default async function NewsletterPage() {
   await connection();
-  const { settings, announcements } = getSiteContent();
+  const { settings, announcements } = await getLiveSiteContent();
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] text-[#1B1C1E] pt-[70px]">

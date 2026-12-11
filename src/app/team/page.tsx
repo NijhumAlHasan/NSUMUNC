@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { connection } from "next/server";
-import { getSiteContent } from "@/lib/db";
+import { getLiveSiteContent } from "@/lib/cloud-sync";
 
 export const instant = false;
 
 export default async function TeamPage() {
   await connection();
-  const { team, settings } = getSiteContent();
+  const { team, settings } = await getLiveSiteContent();
   const eb = team.filter((m) => m.body_type === "executive" || !m.body_type);
   const subEb = team.filter((m) => m.body_type === "sub_eb");
 

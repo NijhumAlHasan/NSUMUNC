@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { syncDbToCloud } from "@/lib/cloud-sync";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 
@@ -67,6 +68,7 @@ export async function POST(req: Request) {
         days ? Number(days) : null,
         maxOrder + 1
       );
+    await syncDbToCloud();
     revalidatePath("/", "layout");
     return NextResponse.json({ id: r.lastInsertRowid, success: true }, { status: 201 });
   } catch (err) {

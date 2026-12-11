@@ -8,7 +8,7 @@ import AdminQuickAccess from "@/components/AdminQuickAccess";
 import PageTransition, { type PageTransitionStyle } from "@/components/PageTransition";
 import { cookies, headers } from "next/headers";
 import Link from "next/link";
-import { getSiteContent } from "@/lib/db";
+import { getLiveSiteContent } from "@/lib/cloud-sync";
 import { isAdminAuthenticated } from "@/lib/auth";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await connection();
-  const { settings, navItems } = getSiteContent();
+  const { settings, navItems } = await getLiveSiteContent();
   const isAuthedAdmin = await isAdminAuthenticated();
 
   const cookieStore = await cookies();
