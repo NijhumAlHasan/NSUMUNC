@@ -155,7 +155,7 @@ export default function Footer({
                 Hall Of Fame
               </h4>
               <ul className="space-y-2 text-white/75 text-xs">
-                <li><Link href="/legacy#awards" className="hover:text-[#6EC1E4]">Awards &amp; Delegations</Link></li>
+                <li><Link href="/awards" className="hover:text-[#6EC1E4]">Awards &amp; Delegations</Link></li>
                 <li><Link href="/gallery" className="hover:text-[#6EC1E4]">Gallery</Link></li>
               </ul>
             </div>

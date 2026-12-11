@@ -52,13 +52,24 @@ export const defaultNavItems: NavItem[] = [
   {
     id: "hall-of-fame",
     label: "Hall Of Fame",
-    href: "/legacy#awards",
+    href: "/awards",
     is_active: true,
     children: [
-      { label: "Awards & Delegations", href: "/legacy#awards", is_active: true },
+      { label: "Awards & Delegations", href: "/awards", is_active: true },
       { label: "Photo Gallery", href: "/gallery", is_active: true },
     ],
   },
   { id: "newsletter", label: "Newsletter", href: "/newsletter", is_active: true },
   { id: "contact", label: "Contact", href: "/contact", is_active: true },
 ];
+
+export function normalizeNavItems(items: NavItem[]): NavItem[] {
+  return items.map((item) => ({
+    ...item,
+    href: item.href === "/legacy#awards" ? "/awards" : item.href,
+    children: item.children?.map((child) => ({
+      ...child,
+      href: child.href === "/legacy#awards" ? "/awards" : child.href,
+    })),
+  }));
+}

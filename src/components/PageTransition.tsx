@@ -14,6 +14,7 @@ const ROUTE_LABELS: Record<string, string> = {
   "/executive-body": "Executive Board",
   "/sub-executive-body": "Sub-Executive Board",
   "/legacy": "Past Boards (Legacy)",
+  "/awards": "Awards & Delegations",
   "/faculty-advisor": "Faculty Advisor",
   "/gallery": "Gallery",
   "/newsletter": "Newsletter",

@@ -27,6 +27,7 @@ describe("Project structure & static assets", () => {
     "src/app/executive-body/page.tsx",
     "src/app/sub-executive-body/page.tsx",
     "src/app/legacy/page.tsx",
+    "src/app/awards/page.tsx",
     "src/app/registration/page.tsx",
     "src/app/admin/page.tsx",
     "src/app/admin/login/page.tsx",
@@ -227,6 +228,7 @@ describe("Live HTTP smoke checks (optional if server not running)", async () => 
       "/executive-body",
       "/sub-executive-body",
       "/legacy",
+      "/awards",
       "/registration",
       "/admin/login",
     ]) {
@@ -611,10 +613,10 @@ describe("Live HTTP smoke checks (optional if server not running)", async () => 
       {
         id: "hall-of-fame",
         label: "Hall Of Fame",
-        href: "/legacy#awards",
+        href: "/awards",
         is_active: true,
         children: [
-          { label: "Awards & Delegations", href: "/legacy#awards", is_active: true },
+          { label: "Awards & Delegations", href: "/awards", is_active: true },
           { label: "Photo Gallery", href: "/gallery", is_active: true },
         ],
       },

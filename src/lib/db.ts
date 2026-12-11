@@ -1,7 +1,7 @@
 import Database from "better-sqlite3";
 import path from "path";
 import fs from "fs";
-import { type NavItem, defaultNavItems } from "./nav";
+import { type NavItem, defaultNavItems, normalizeNavItems } from "./nav";
 import { type FacultyAdvisorData, defaultFacultyAdvisor } from "./advisor";
 import { NSUMUN_DATA } from "./nsumun-site-data";
 import seedSnapshot from "./seed-snapshot.json";
@@ -669,7 +669,9 @@ export function getSiteContent() {
     "General Inquiry",
     "Media / Press",
   ]);
-  const navItems = safeJsonParse<NavItem[]>(settings.nav_items_json, defaultNavItems);
+  const navItems = normalizeNavItems(
+    safeJsonParse<NavItem[]>(settings.nav_items_json, defaultNavItems)
+  );
   const facultyAdvisor = safeJsonParse<FacultyAdvisorData>(
     settings.faculty_advisor_json,
     defaultFacultyAdvisor

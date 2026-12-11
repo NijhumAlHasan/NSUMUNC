@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NavItem, defaultNavItems } from "@/lib/nav";
+import { NavItem, defaultNavItems, normalizeNavItems } from "@/lib/nav";
 
 export default function Navbar({
   shortName = "NSUMUNC",
@@ -42,9 +42,9 @@ export default function Navbar({
     setActiveDropdown(null);
   }
 
-  const items = (navItems && navItems.length > 0 ? navItems : defaultNavItems).filter(
-    (item) => item.is_active !== false
-  );
+  const items = normalizeNavItems(
+    navItems && navItems.length > 0 ? navItems : defaultNavItems
+  ).filter((item) => item.is_active !== false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
