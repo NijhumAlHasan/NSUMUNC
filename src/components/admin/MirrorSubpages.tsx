@@ -255,9 +255,24 @@ export default function MirrorSubpages({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                 {values.map((v, i) => (
-                  <div key={i} className="bg-[#F7F8FA] border border-slate-200 rounded-xl p-5">
-                    <h3 className="font-bold text-[#001433] mb-1">{v.title}</h3>
-                    <p className="text-xs text-[#54595F]">{v.description}</p>
+                  <div key={i} className="relative bg-[#F7F8FA] border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-3">
+                    <div>
+                      <h3 className="font-bold text-[#001433] mb-1 pr-6">{v.title}</h3>
+                      <p className="text-xs text-[#54595F]">{v.description}</p>
+                    </div>
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const next = values.filter((_, idx) => idx !== i);
+                          setValuesDraft(next);
+                          await onSaveSubset({ values_json: JSON.stringify(next) }, "Core value deleted.");
+                        }}
+                        className="px-2.5 py-1 rounded bg-red-600 text-white text-[11px] font-bold cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -554,10 +569,25 @@ export default function MirrorSubpages({
             <h2 className="text-xl font-extrabold text-[#001433] mb-4">Past Executive Boards (Legacy)</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
               {pastBoards.map((b, i) => (
-                <div key={i} className="bg-[#F7F8FA] border border-slate-200 rounded-xl p-5">
-                  <div className="text-xs font-bold uppercase text-[#09529E]">{b.tenure}</div>
-                  <p className="text-xs text-[#54595F] my-2">{b.summary}</p>
-                  <div className="text-xs font-semibold text-[#001433]">{b.members.join(" · ")}</div>
+                <div key={i} className="bg-[#F7F8FA] border border-slate-200 rounded-xl p-5 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-bold uppercase text-[#09529E]">{b.tenure}</div>
+                    <p className="text-xs text-[#54595F] my-2">{b.summary}</p>
+                    <div className="text-xs font-semibold text-[#001433]">{b.members.join(" · ")}</div>
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const next = pastBoards.filter((_, idx) => idx !== i);
+                        setBoardsDraft(next);
+                        await onSaveSubset({ legacy_past_boards_json: JSON.stringify(next) }, "Past board deleted.");
+                      }}
+                      className="px-2.5 py-1 rounded bg-red-600 text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -720,10 +750,25 @@ export default function MirrorSubpages({
           <section className="p-6 sm:p-10 bg-[#F7F8FA]">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {mdps.map((m, i) => (
-                <div key={i} className="bg-white border border-slate-200 rounded-xl p-6">
-                  <span className="text-xs font-bold uppercase text-[#09529E]">{m.code}</span>
-                  <h2 className="text-lg font-extrabold text-[#001433] mt-1 mb-2">{m.title}</h2>
-                  <p className="text-sm text-[#54595F]">{m.description}</p>
+                <div key={i} className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between gap-3">
+                  <div>
+                    <span className="text-xs font-bold uppercase text-[#09529E]">{m.code}</span>
+                    <h2 className="text-lg font-extrabold text-[#001433] mt-1 mb-2">{m.title}</h2>
+                    <p className="text-sm text-[#54595F]">{m.description}</p>
+                  </div>
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const next = mdps.filter((_, idx) => idx !== i);
+                        setMdpsDraft(next);
+                        await onSaveSubset({ mdps_modules_json: JSON.stringify(next) }, "MDP module deleted.");
+                      }}
+                      className="px-2.5 py-1 rounded bg-red-600 text-white text-xs font-bold cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -774,9 +819,22 @@ export default function MirrorSubpages({
                     <h2 className="text-lg font-extrabold text-[#001433] mt-1 mb-2">{p.title}</h2>
                     <p className="text-sm text-[#54595F] mb-4">{p.description}</p>
                   </div>
-                  <span className="inline-block text-center px-4 py-2 rounded bg-[#09529E] text-white text-xs font-bold">
-                    {p.cta}
-                  </span>
+                  <div className="flex items-center gap-2 mt-2">
+                    <span className="flex-1 text-center px-4 py-2 rounded bg-[#09529E] text-white text-xs font-bold">
+                      {p.cta}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const next = pathways.filter((_, idx) => idx !== i);
+                        setPathDraft(next);
+                        await onSaveSubset({ registration_pathways_json: JSON.stringify(next) }, "Pathway deleted.");
+                      }}
+                      className="px-3 py-2 rounded bg-red-600 text-white text-xs font-bold cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

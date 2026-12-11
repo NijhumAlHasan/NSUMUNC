@@ -547,16 +547,29 @@ export default function MirrorAdminEditor({
             <p className="text-sm sm:text-base text-white/85 mb-8">{heroDesc}</p>
             <div className="flex flex-wrap justify-center gap-3">
               {heroButtons.map((btn, i) => (
-                <span
-                  key={i}
-                  className={
-                    i === 0
-                      ? "px-6 py-3 rounded-md bg-[#09529E] text-white text-xs font-bold uppercase tracking-wider"
-                      : "px-6 py-3 rounded-md border border-white/40 text-white text-xs font-semibold"
-                  }
-                >
-                  {btn.label}
-                </span>
+                <div key={i} className="inline-flex items-center gap-1.5">
+                  <span
+                    className={
+                      i === 0
+                        ? "px-6 py-3 rounded-md bg-[#09529E] text-white text-xs font-bold uppercase tracking-wider"
+                        : "px-6 py-3 rounded-md border border-white/40 text-white text-xs font-semibold"
+                    }
+                  >
+                    {btn.label}
+                  </span>
+                  <button
+                    type="button"
+                    title="Delete button"
+                    onClick={async () => {
+                      const next = heroButtons.filter((_, idx) => idx !== i);
+                      setButtonsDraft(next);
+                      await onSaveSubset({ hero_buttons_json: JSON.stringify(next) }, "Hero button deleted.");
+                    }}
+                    className="w-7 h-7 rounded-full bg-red-600/90 hover:bg-red-600 text-white text-xs font-bold cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                </div>
               ))}
             </div>
           </div>
@@ -670,7 +683,20 @@ export default function MirrorAdminEditor({
                       </div>
                       <h3 className="text-2xl font-extrabold text-white mb-2">{ev.title}</h3>
                       <p className="text-sm text-white/85 mb-4">{ev.description}</p>
-                      <span className="text-xs font-bold text-white">See More ⇢</span>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs font-bold text-white">See More ⇢</span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const next = recentEvents.filter((_, i) => i !== idx);
+                            setEventsDraft(next);
+                            await onSaveSubset({ home_recent_events_json: JSON.stringify(next) }, "Recent event deleted.");
+                          }}
+                          className="px-3 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -709,13 +735,28 @@ export default function MirrorAdminEditor({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {brochures.map((b, i) => (
-                <div key={i} className="bg-[#F7F8FA] border border-slate-200 rounded-xl p-6">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#09529E] mb-1">
-                    {b.subtitle}
+                <div key={i} className="bg-[#F7F8FA] border border-slate-200 rounded-xl p-6 flex flex-col justify-between">
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#09529E] mb-1">
+                      {b.subtitle}
+                    </div>
+                    <h3 className="text-lg font-bold text-[#001433] mb-2">{b.title}</h3>
+                    <p className="text-sm text-[#54595F] mb-4">{b.description}</p>
                   </div>
-                  <h3 className="text-lg font-bold text-[#001433] mb-2">{b.title}</h3>
-                  <p className="text-sm text-[#54595F] mb-4">{b.description}</p>
-                  <span className="text-xs font-bold text-[#09529E]">View Brochure ⇢</span>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-bold text-[#09529E]">View Brochure ⇢</span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const next = brochures.filter((_, idx) => idx !== i);
+                        setBrochuresDraft(next);
+                        await onSaveSubset({ home_brochures_json: JSON.stringify(next) }, "Brochure deleted.");
+                      }}
+                      className="px-2.5 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -861,7 +902,19 @@ export default function MirrorAdminEditor({
 
             <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
               {affiliates.map((aff, i) => (
-                <div key={i} className="bg-white border border-slate-200 rounded-xl p-4 text-center flex flex-col items-center gap-2">
+                <div key={i} className="relative bg-white border border-slate-200 rounded-xl p-4 text-center flex flex-col items-center gap-2">
+                  <button
+                    type="button"
+                    title="Delete affiliate"
+                    onClick={async () => {
+                      const next = affiliates.filter((_, idx) => idx !== i);
+                      setAffiliatesDraft(next);
+                      await onSaveSubset({ home_affiliates_json: JSON.stringify(next) }, "Affiliate deleted.");
+                    }}
+                    className="absolute top-2 right-2 w-6 h-6 rounded-full bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    ✕
+                  </button>
                   {aff.logo ? (
                     <div className="relative w-12 h-12 rounded-lg overflow-hidden bg-slate-50 border border-slate-100 p-1">
                       <Image src={aff.logo} alt={aff.name} fill className="object-contain p-0.5" />

@@ -335,7 +335,7 @@ export default function AdminDashboard({
   ];
 
   return (
-    <div className="admin-light-theme min-h-screen pt-0 pb-20 bg-[#F7F8FA] text-[#0B1B3B]" style={{ fontFamily: "var(--font-outfit), sans-serif" }}>
+    <div className="admin-light-theme min-h-screen pt-0 pb-20 bg-[#F7F8FA] text-[#0B1B3B]">
       {/* Floating Toast Notification */}
       {toast && (
         <div

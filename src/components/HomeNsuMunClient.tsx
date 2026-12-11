@@ -113,10 +113,7 @@ export default function HomeNsuMunClient({
   }, [slides.length]);
 
   return (
-    <div
-      className="bg-white text-[#1B1C1E]"
-      style={{ fontFamily: "var(--font-outfit), sans-serif" }}
-    >
+    <div className="bg-white text-[#1B1C1E]">
       {/* 1. HERO (Crossfading Photo Slideshow + Adjustable Scrim, bleeds under floating navbar) */}
       <section
         className="relative flex items-center justify-center bg-[#111827] text-white overflow-hidden group pt-24"

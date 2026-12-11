@@ -27,11 +27,18 @@
   body {
     background: linear-gradient(180deg, #F3F6FA 0%, #FFFFFF 45%, #F4F7FB 100%);
     color: #1B1C1E;
-    font-family: var(--font-outfit), var(--font-geist-sans), system-ui, sans-serif;
+    font-family: var(--font-roboto), Arial, sans-serif;
     line-height: 1.65;
     overflow-x: hidden;
     width: 100%;
     position: relative;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-montserrat), var(--font-roboto), Arial, sans-serif;
   }
 
   p {

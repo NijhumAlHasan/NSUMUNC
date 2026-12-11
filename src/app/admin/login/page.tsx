@@ -35,10 +35,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-4 py-16 bg-[#F7F8FA] text-[#0B1B3B]"
-      style={{ fontFamily: "var(--font-outfit), sans-serif" }}
-    >
+    <div className="min-h-screen flex items-center justify-center px-4 py-16 bg-[#F7F8FA] text-[#0B1B3B]">
       <div className="w-full max-w-md">
         <div className="bg-white border border-slate-200 rounded-xl p-8 sm:p-10 shadow-sm">
           <div className="text-center mb-8">

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Roboto, Montserrat } from "next/font/google";
 import { connection } from "next/server";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -11,7 +11,17 @@ import Link from "next/link";
 import { getLiveSiteContent } from "@/lib/cloud-sync";
 import { isAdminAuthenticated } from "@/lib/auth";
 
-const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const roboto = Roboto({
+  variable: "--font-roboto",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+});
+
+const montserrat = Montserrat({
+  variable: "--font-montserrat",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+});
 
 export const instant = false;
 
@@ -66,7 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang="en"
       data-surface={settings.surface_style || "liquid"}
-      className={`${geist.variable} antialiased`}
+      className={`${roboto.variable} ${montserrat.variable} antialiased`}
     >
       <body className="min-h-screen bg-[#F7F8FA] text-[#0B1B3B] overflow-x-hidden">
         {!isAuthorizedViewer ? (
